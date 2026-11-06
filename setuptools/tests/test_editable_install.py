@@ -1120,7 +1120,9 @@ class TestCustomBuildPy:
         """Ensure that errors in custom build_py are reported as warnings"""
         # Warnings should show up
         _, out = install_project("mypkg", venv, tmp_path, self.FILES)
-        assert "SetuptoolsDeprecationWarning" in out
+        # pip>=26.3 reports backend warnings as BuildBackendWarning,
+        # so check the message instead of the warning class name.
+        assert "Customization incompatible with editable install" in out
         assert "ValueError: TEST_RAISE" in out
         # but installation should be successful
         out = venv.run(["python", "-c", "import mypkg.mod1; print(mypkg.mod1.var)"])
