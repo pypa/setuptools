@@ -8,6 +8,8 @@ from setuptools._static import is_static
 from setuptools.config import expand
 from setuptools.discovery import find_package_path
 
+from ..compat.py39 import os_helper
+
 from distutils.errors import DistutilsOptionError
 
 
@@ -64,6 +66,28 @@ def test_read_files(tmp_path, monkeypatch):
     assert expand.read_files(list(files), dir_) == "a\nb\nc"
     with pytest.raises(DistutilsOptionError, match=cannot_access_msg):
         expand.read_files(["../a.txt"], dir_)
+
+
+@pytest.mark.skipif(not os_helper.can_symlink(), reason='Symlink support required')
+def test_read_files_rejects_symlink_out_of_root(tmp_path):
+    """
+    A link inside the project is not a way around the sandbox: the '..' and
+    absolute spellings of the same escape are already rejected.
+    """
+    root = tmp_path / "proj"
+    root.mkdir()
+    secrets = tmp_path / "secrets.txt"
+    secrets.write_text("secret keys", encoding="utf-8")
+    (root / "escape.txt").symlink_to(secrets)
+
+    write_files({"dir1/b.txt": "b"}, root)
+    (root / "local.txt").symlink_to(root / "dir1" / "b.txt")
+
+    with pytest.raises(DistutilsOptionError, match=r"Cannot access '.*escape\.txt'"):
+        expand.read_files(["escape.txt"], root)
+
+    # A link whose target is still in the project keeps working
+    assert expand.read_files(["local.txt"], root) == "b"
 
 
 class TestReadAttr:

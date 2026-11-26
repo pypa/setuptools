@@ -1,0 +1,1 @@
+The ``file:`` directive of ``setup.cfg`` and the ``tool.setuptools.dynamic`` tables of ``pyproject.toml`` no longer read files outside the project directory through a symbolic link inside it. The containment check now resolves links, not just ``..``.
