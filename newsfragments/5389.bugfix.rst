@@ -1,0 +1,1 @@
+Use unqualified stable-ABI extension suffixes when building wheels for Python versions older than 3.15.

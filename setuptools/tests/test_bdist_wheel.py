@@ -32,6 +32,7 @@ from setuptools.command.bdist_wheel import (
 )
 from setuptools.command.build_ext import get_abi3_suffix
 from setuptools.dist import Distribution
+from setuptools.extension import Extension
 from setuptools.warnings import SetuptoolsDeprecationWarning
 
 from distutils.core import run_setup
@@ -563,7 +564,9 @@ def test_limited_api(monkeypatch, tmp_path, tmp_path_factory, skip_build):
     assert f'-{abi}-' in wheel.name
     installed = tmp_path / 'installed'
     with ZipFile(wheel) as archive:
-        suffix = get_abi3_suffix() or sysconfig.get_config_var('EXT_SUFFIX')
+        suffix = get_abi3_suffix(cmd.py_limited_api) or sysconfig.get_config_var(
+            'EXT_SUFFIX'
+        )
         assert 'extension' + suffix in archive.namelist()
         metadata = archive.read('extension_dist-0.1.dist-info/WHEEL').decode()
         for tag in tags.parse_tag('-'.join(wheel.stem.split('-')[-3:])):
@@ -618,7 +621,7 @@ def test_abi3_filename_consistent(monkeypatch, tmp_path, tmp_path_factory, skip_
     ext = os.path.splitext(get_config_vars()['EXT_SUFFIX'])[1]
     abi = 'abi3t' if IS_FREE_THREADED else 'abi3'
     cmd = bdist_wheel_cmd(
-        py_limited_api='cp32', dist_dir=str(tmp_path), skip_build=skip_build
+        py_limited_api='cp315', dist_dir=str(tmp_path), skip_build=skip_build
     )
     build_ext = cmd.get_finalized_command('build_ext')
     outputs = build_ext.get_outputs()
@@ -629,6 +632,44 @@ def test_abi3_filename_consistent(monkeypatch, tmp_path, tmp_path_factory, skip_
     wheel = next(tmp_path.glob('*.whl'))
     with ZipFile(wheel) as archive:
         assert f'extension.{abi}-target-platform{ext}' in archive.namelist()
+
+
+@pytest.mark.parametrize(
+    ('target', 'suffix'),
+    [('cp311', '.abi3.so'), ('cp314', '.abi3.so'), ('cp315', '.abi3-darwin.so')],
+)
+def test_limited_api_target_controls_extension_suffix(monkeypatch, target, suffix):
+    """Only Python 3.15+ targets understand platform-qualified ABI3 suffixes."""
+    from distutils.sysconfig import get_config_vars
+
+    monkeypatch.setitem(get_config_vars(), 'EXT_SUFFIX', '.cpython-315-darwin.so')
+    monkeypatch.setitem(get_config_vars(), 'SOABI_PLATFORM', 'darwin')
+    monkeypatch.setitem(get_config_vars(), 'Py_GIL_DISABLED', 0)
+    monkeypatch.setitem(get_config_vars(), 'MACHDEP', 'darwin')
+    monkeypatch.setitem(get_config_vars(), 'HAVE_DYNAMIC_LOADING', 1)
+    monkeypatch.setitem(get_config_vars(), 'DYNLOADFILE', 'dynload_shlib.o')
+    dist = Distribution({
+        'ext_modules': [Extension('spam.eggs', ['eggs.c'], py_limited_api=True)]
+    })
+    cmd = bdist_wheel(dist)
+    cmd.py_limited_api = target
+    cmd.ensure_finalized()
+
+    class BuildReached(Exception):
+        pass
+
+    def run_command(command):
+        if command == 'build':
+            build_ext = dist.get_command_obj('build_ext')
+            build_ext.ensure_finalized()
+            assert build_ext.get_ext_filename('spam.eggs') == os.path.join(
+                'spam', f'eggs{suffix}'
+            )
+            raise BuildReached
+
+    monkeypatch.setattr(cmd, 'run_command', run_command)
+    with pytest.raises(BuildReached):
+        cmd.run()
 
 
 def test_build_from_readonly_tree(dummy_dist, monkeypatch, tmp_path):

@@ -75,7 +75,7 @@ elif os.name != 'nt':
         pass
 
 
-def get_abi3_suffix():
+def get_abi3_suffix(py_limited_api: str | None = None) -> str | None:
     """Return the file extension for an abi3-compliant Extension()"""
     suffix = get_config_var('EXT_SUFFIX')
     if not isinstance(suffix, str) or get_config_var('HAVE_DYNAMIC_LOADING') == 0:
@@ -93,6 +93,9 @@ def get_abi3_suffix():
 
     abi = '.abi3t' if get_config_var('Py_GIL_DISABLED') else '.abi3'
     platform = get_config_var('SOABI_PLATFORM')
+    # Platform-qualified stable-ABI suffixes were introduced in Python 3.15.
+    if py_limited_api is not None and int(py_limited_api[2:]) < 315:
+        platform = None
     _, ext = os.path.splitext(suffix)
     return f'{abi}-{platform}{ext}' if platform else f'{abi}{ext}'
 
@@ -183,7 +186,7 @@ class build_ext(_build_ext):
 
         if fullname in self.ext_map:
             ext = self.ext_map[fullname]
-            abi3_suffix = get_abi3_suffix()
+            abi3_suffix = get_abi3_suffix(self._py_limited_api)
             if ext.py_limited_api and abi3_suffix:  # Use abi3
                 filename = filename[: -len(so_ext)] + abi3_suffix
             if isinstance(ext, Library):
@@ -200,6 +203,7 @@ class build_ext(_build_ext):
         self.shlibs = []
         self.ext_map = {}
         self.editable_mode = False
+        self._py_limited_api: str | None = None
 
     def finalize_options(self) -> None:
         _build_ext.finalize_options(self)

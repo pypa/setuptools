@@ -449,6 +449,7 @@ class bdist_wheel(Command):
 
         build_ext = self.reinitialize_command("build_ext")
         build_ext.inplace = False
+        build_ext._py_limited_api = self.py_limited_api or None
 
         if not self.skip_build:
             self.run_command("build")
