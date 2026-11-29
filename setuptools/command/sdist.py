@@ -172,7 +172,11 @@ class sdist(orig.sdist):
         for f in self.READMES:
             if os.path.exists(f):
                 return
-        self.warn(
+        # Missing conventional README files are only informative: the project
+        # may define its description via `readme` in pyproject.toml or include
+        # documentation under a different name. Keep the message available for
+        # debugging without reporting it as a warning (issue #4122).
+        log.debug(
             "standard file not found: should have one of " + ', '.join(self.READMES)
         )
 
