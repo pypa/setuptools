@@ -758,6 +758,33 @@ class TestSdistTest:
         assert '/' not in cmd.filelist.files
         assert '\\' not in cmd.filelist.files
 
+    def test_missing_readme_is_only_debug_level(self, source_dir, caplog):
+        """
+        A project can define its description via the ``readme`` key in
+        pyproject.toml without having a file named README. The sdist check
+        that looks for a conventional README is informational, so it must
+        not be reported as a warning (issue #4122).
+        """
+        (source_dir / 'pyproject.toml').write_text(
+            '[project]\nname = "sdist_test"\nversion = "0.0"\nreadme = "USAGE.rst"\n',
+            encoding='utf-8',
+        )
+        (source_dir / 'USAGE.rst').write_text('hello', encoding='utf-8')
+
+        cmd = sdist(Distribution(SETUP_ATTRS))
+        cmd.ensure_finalized()
+
+        with caplog.at_level(logging.DEBUG):
+            cmd.check_readme()
+
+        records = [
+            record
+            for record in caplog.records
+            if 'standard file not found' in record.getMessage()
+        ]
+        assert records
+        assert all(record.levelno == logging.DEBUG for record in records)
+
     def test_pyproject_toml_in_sdist(self, source_dir):
         """
         Check if pyproject.toml is included in source distribution if present

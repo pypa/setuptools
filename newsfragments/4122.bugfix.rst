@@ -1,0 +1,1 @@
+Lowered the sdist "standard file not found" message from a warning to a debug message, as the project description may be defined via the ``readme`` key in ``pyproject.toml`` without a conventionally named README file.
