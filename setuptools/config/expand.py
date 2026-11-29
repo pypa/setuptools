@@ -144,7 +144,19 @@ def _read_file(filepath: bytes | StrPath) -> str:
 
 
 def _assert_local(filepath: StrPath, root_dir: str):
-    if Path(os.path.abspath(root_dir)) not in Path(os.path.abspath(filepath)).parents:
+    """
+    Confirm `filepath` lives under `root_dir`, raising otherwise.
+
+    ``abspath`` collapses ``..`` lexically but leaves symlinks alone, so it is
+    paired with ``realpath``: a link inside the project must not be able to
+    point out of it. ``root_dir`` is resolved the same way, so that a project
+    reached through a symlinked parent is still considered local.
+    """
+    pairs = (
+        (os.path.abspath(root_dir), os.path.abspath(filepath)),
+        (os.path.realpath(root_dir), os.path.realpath(filepath)),
+    )
+    if any(Path(root) not in Path(path).parents for root, path in pairs):
         msg = f"Cannot access {filepath!r} (or anything outside {root_dir!r})"
         raise DistutilsOptionError(msg)
 
