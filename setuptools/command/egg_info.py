@@ -9,6 +9,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 from collections.abc import Callable
 from typing import ClassVar
 
@@ -56,6 +57,28 @@ class _NormalizedMatcher:
 
     def search(self, path):
         return self._pattern.search(unicode_utils.normalize(path))
+
+
+def _glob_forms(pattern, recursive=False):
+    """
+    Glob ``pattern`` spelled in every Unicode normalization form.
+
+    ``glob`` compares the pattern with each name literally, so a pattern
+    authored in NFC finds nothing where the file system stores the name in
+    NFD (as macOS does). ``translate_pattern`` and the verbs that use it match
+    both sides in a single form since GHSA-h35f-9h28-mq5c; the verbs that look
+    at the file system have to spell the pattern the way it spells names.
+    """
+    if not isinstance(pattern, str):
+        return glob(pattern, recursive=recursive)
+
+    forms = dict.fromkeys((
+        pattern,
+        unicodedata.normalize('NFC', pattern),
+        unicodedata.normalize('NFD', pattern),
+    ))
+    found = (path for form in forms for path in glob(form, recursive=recursive))
+    return list(dict.fromkeys(found))
 
 
 def translate_pattern(glob):  # noqa: C901  # is too complex (14)  # FIXME
@@ -445,7 +468,7 @@ class FileList(_FileList):
 
     def include(self, pattern):
         """Include files that match 'pattern'."""
-        found = [f for f in glob(pattern) if not os.path.isdir(f)]
+        found = [f for f in _glob_forms(pattern) if not os.path.isdir(f)]
         self.extend(found)
         return bool(found)
 
@@ -459,7 +482,9 @@ class FileList(_FileList):
         Include all files anywhere in 'dir/' that match the pattern.
         """
         full_pattern = os.path.join(dir, '**', pattern)
-        found = [f for f in glob(full_pattern, recursive=True) if not os.path.isdir(f)]
+        found = [
+            f for f in _glob_forms(full_pattern, recursive=True) if not os.path.isdir(f)
+        ]
         self.extend(found)
         return bool(found)
 
@@ -474,7 +499,7 @@ class FileList(_FileList):
         """Include all files from 'dir/'."""
         found = [
             item
-            for match_dir in glob(dir)
+            for match_dir in _glob_forms(dir)
             for item in distutils.filelist.findall(match_dir)
         ]
         self.extend(found)

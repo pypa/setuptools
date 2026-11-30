@@ -1,0 +1,1 @@
+``include``, ``recursive-include`` and ``graft`` in ``MANIFEST.in`` now match files whose names are stored in a different Unicode normalization form, as ``exclude`` and the ``global-*`` verbs already did.
