@@ -376,6 +376,41 @@ class TestManifestTest(TempDirTestCase):
         }
         assert not leaked, f"excluded file leaked into manifest: {leaked}"
 
+    def test_include_unicode_normalization(self):
+        """
+        An NFC ``include`` finds a file whose on-disk name is NFD: this verb
+        looks at the file system, which compares names literally, unlike
+        ``exclude`` and the ``global-*`` verbs that match both sides in a
+        single form (GHSA-h35f-9h28-mq5c).
+        """
+        nfc_name = unicodedata.normalize('NFC', 'café.txt')
+        nfd_name = unicodedata.normalize('NFD', 'café.txt')
+        assert nfc_name != nfd_name
+        # store the file under its decomposed (NFD) name ...
+        touch(os.path.join(self.temp_dir, 'app', nfd_name))
+        # ... and include it with the composed (NFC) form.
+        self.make_manifest(f"include app/{nfc_name}")
+        assert make_local_path(f'app/{nfd_name}') in self.get_files()
+
+    def test_recursive_include_unicode_normalization(self):
+        """Same as above, for ``recursive-include``."""
+        nfc_name = unicodedata.normalize('NFC', 'café.txt')
+        nfd_name = unicodedata.normalize('NFD', 'café.txt')
+        assert nfc_name != nfd_name
+        touch(os.path.join(self.temp_dir, 'app', 'static', nfd_name))
+        self.make_manifest(f"recursive-include app/static {nfc_name}")
+        assert make_local_path(f'app/static/{nfd_name}') in self.get_files()
+
+    def test_graft_unicode_normalization(self):
+        """Same as above, for ``graft`` and a directory name."""
+        nfc_name = unicodedata.normalize('NFC', 'café')
+        nfd_name = unicodedata.normalize('NFD', 'café')
+        assert nfc_name != nfd_name
+        os.mkdir(os.path.join(self.temp_dir, 'app', nfd_name))
+        touch(os.path.join(self.temp_dir, 'app', nfd_name, 'a.txt'))
+        self.make_manifest(f"graft app/{nfc_name}")
+        assert make_local_path(f'app/{nfd_name}/a.txt') in self.get_files()
+
 
 class TestFileListTest(TempDirTestCase):
     """
