@@ -3,6 +3,7 @@ from __future__ import annotations
 import itertools
 import operator
 import os
+import re
 import sys
 import textwrap
 from collections.abc import Iterator
@@ -94,8 +95,11 @@ def get_abi3_suffix(py_limited_api: str | None = None) -> str | None:
     abi = '.abi3t' if get_config_var('Py_GIL_DISABLED') else '.abi3'
     platform = get_config_var('SOABI_PLATFORM')
     # Platform-qualified stable-ABI suffixes were introduced in Python 3.15.
-    if py_limited_api is not None and int(py_limited_api[2:]) < 315:
-        platform = None
+    # py_limited_api may carry a free-threaded suffix, e.g. cp313t.
+    if py_limited_api is not None:
+        target = re.match(r'\d+', py_limited_api[2:])
+        if target is not None and int(target.group()) < 315:
+            platform = None
     _, ext = os.path.splitext(suffix)
     return f'{abi}-{platform}{ext}' if platform else f'{abi}{ext}'
 

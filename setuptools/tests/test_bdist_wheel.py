@@ -636,7 +636,13 @@ def test_abi3_filename_consistent(monkeypatch, tmp_path, tmp_path_factory, skip_
 
 @pytest.mark.parametrize(
     ('target', 'suffix'),
-    [('cp311', '.abi3.so'), ('cp314', '.abi3.so'), ('cp315', '.abi3-darwin.so')],
+    [
+        ('cp311', '.abi3.so'),
+        ('cp314', '.abi3.so'),
+        ('cp315', '.abi3-darwin.so'),
+        ('cp313t', '.abi3.so'),
+        ('cp315t', '.abi3-darwin.so'),
+    ],
 )
 def test_limited_api_target_controls_extension_suffix(monkeypatch, target, suffix):
     """Only Python 3.15+ targets understand platform-qualified ABI3 suffixes."""
