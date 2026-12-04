@@ -369,7 +369,7 @@ class _ConfigExpander:
         if "classifiers" in self.dynamic:
             value = self._obtain(dist, "classifiers", {})
             if value:
-                return value.splitlines()
+                return [line.strip() for line in value.splitlines() if line.strip()]
         return None
 
     def _obtain_dependencies(self, dist: Distribution):

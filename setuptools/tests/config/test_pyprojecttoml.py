@@ -242,6 +242,31 @@ class TestClassifiers:
             "Programming Language :: Haskell",
         }
 
+    def test_dynamic_ignores_blank_lines(self, tmp_path):
+        # Files usually end with a newline, so concatenating several of them
+        # (or leaving a trailing blank line) should not create empty classifiers.
+        files = {
+            "pyproject.toml": cleandoc(
+                """
+                [project]
+                name = "myproj"
+                version = "42"
+                dynamic = ["classifiers"]
+
+                [tool.setuptools.dynamic]
+                classifiers = {file = ["classifiers1.txt", "classifiers2.txt"]}
+                """
+            ),
+            "classifiers1.txt": "Framework :: Flask\n\n",
+            "classifiers2.txt": "  Programming Language :: Haskell  \n",
+        }
+        jaraco.path.build(files, prefix=tmp_path)
+        expanded = read_configuration(tmp_path / "pyproject.toml")
+        assert expanded["project"]["classifiers"] == [
+            "Framework :: Flask",
+            "Programming Language :: Haskell",
+        ]
+
     def test_dynamic_without_config(self, tmp_path):
         config = """
         [project]
