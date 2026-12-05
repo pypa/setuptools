@@ -1,0 +1,1 @@
+Fixed empty ``Classifier`` entries in the metadata when ``classifiers`` is read from files via ``tool.setuptools.dynamic`` -- blank lines (e.g. between concatenated files) are now ignored and surrounding whitespace is stripped, matching ``setup.cfg``.
