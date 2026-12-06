@@ -1,6 +1,7 @@
 import os
 import shutil
 import stat
+import unicodedata
 import warnings
 from pathlib import Path
 from typing import ClassVar
@@ -202,6 +203,50 @@ def test_excluded_subpackages(tmpdir_cwd):
             assert not (build_dir / f).exists()
 
     pytest.xfail("#3260")
+
+
+def test_exclude_package_data_unicode_normalization(tmpdir_cwd):
+    """
+    An ``exclude-package-data`` pattern authored NFC must drop a data file
+    whose on-disk name is NFD: on macOS APFS/HFS+ the two name the same file,
+    and even on a normalization-exact filesystem the decomposed name can be
+    committed and reach the build. Otherwise the file is published in the
+    wheel despite the exclusion.
+
+    Regression test for GHSA-h35f-9h28-mq5c.
+    """
+    nfc_name = unicodedata.normalize('NFC', 'café.txt')
+    nfd_name = unicodedata.normalize('NFD', 'café.txt')
+    assert nfc_name != nfd_name  # the two byte forms genuinely differ
+    jaraco.path.build({
+        "pyproject.toml": DALS(
+            f"""
+            [project]
+            name = "foo"
+            version = "1"
+
+            [tool.setuptools]
+            include-package-data = false
+            packages = ["foo"]
+
+            [tool.setuptools.package-data]
+            "*" = ["*.txt"]
+
+            [tool.setuptools.exclude-package-data]
+            "*" = ["{nfc_name}"]
+            """
+        ),
+        # the data file lands on disk under its decomposed (NFD) name ...
+        "foo": {"__init__.py": "", nfd_name: "secret"},
+    })
+
+    outputs = get_outputs(get_finalized_build_py())
+    leaked = {
+        out
+        for out in outputs
+        if unicodedata.normalize('NFC', os.path.basename(out)) == nfc_name
+    }
+    assert not leaked, f"excluded file leaked into the build: {leaked}"
 
 
 @pytest.mark.filterwarnings("ignore::setuptools.SetuptoolsDeprecationWarning")
