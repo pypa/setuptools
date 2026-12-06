@@ -1,0 +1,1 @@
+Stripped surrounding whitespace from the ``Summary`` field, so a ``description`` read from a file that ends with a newline (``file:`` in ``setup.cfg`` or ``tool.setuptools.dynamic``) no longer emits the "newlines are not allowed in ``summary``" deprecation warning.
