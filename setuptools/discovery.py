@@ -49,6 +49,7 @@ from typing import TYPE_CHECKING, ClassVar
 
 import _distutils_hack.override  # noqa: F401
 
+from . import unicode_utils
 from ._path import StrPath
 
 from distutils import log
@@ -75,7 +76,15 @@ class _Filter:
         self._patterns = dict.fromkeys(patterns)
 
     def __call__(self, item: str) -> bool:
-        return any(fnmatchcase(item, pat) for pat in self._patterns)
+        # Match in a single Unicode normalization form. Package and module
+        # names are built from directory entries read off disk (NFD on macOS
+        # APFS/HFS+) while the patterns come from the configuration (typically
+        # NFC), so the two can spell the same name yet differ byte-for-byte,
+        # letting an ``exclude`` silently fail (GHSA-h35f-9h28-mq5c).
+        name = unicode_utils.normalize(item)
+        return any(
+            fnmatchcase(name, unicode_utils.normalize(pat)) for pat in self._patterns
+        )
 
     def __contains__(self, item: str) -> bool:
         return item in self._patterns

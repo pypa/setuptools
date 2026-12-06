@@ -3,6 +3,7 @@
 import os
 import shutil
 import tempfile
+import unicodedata
 from typing import ClassVar
 
 import pytest
@@ -80,6 +81,24 @@ class TestFindPackages:
         self._touch('__init__.py', self.sub_pkg_dir)
         packages = find_packages(self.dist_dir, exclude=('pkg',))
         assert packages == ['pkg.subpkg']
+
+    def test_exclude_unicode_normalization(self):
+        """
+        An ``exclude`` pattern authored NFC must exclude a package directory
+        whose on-disk name is NFD. The two spell the same name, so otherwise
+        the package is published despite the exclusion.
+
+        Regression test for GHSA-h35f-9h28-mq5c.
+        """
+        nfc = unicodedata.normalize('NFC', 'café')
+        nfd = unicodedata.normalize('NFD', 'café')
+        assert nfc != nfd  # the two byte forms genuinely differ
+        # the package directory exists on disk under its decomposed name ...
+        pkg_dir = self._mkdir(nfd, self.dist_dir)
+        self._touch('__init__.py', pkg_dir)
+        # ... and is excluded by the composed form.
+        packages = find_packages(self.dist_dir, exclude=(nfc,))
+        assert not [p for p in packages if unicodedata.normalize('NFC', p) == nfc]
 
     def test_include_excludes_other(self):
         """
