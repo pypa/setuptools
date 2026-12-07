@@ -54,9 +54,9 @@ class StaticModule:
     """Proxy to a module object that avoids executing arbitrary code."""
 
     def __init__(self, name: str, spec: ModuleSpec) -> None:
-        module = ast.parse(pathlib.Path(spec.origin).read_bytes())  # type: ignore[arg-type] # Let it raise an error on None
-        vars(self).update(locals())
-        del self.self
+        path = pathlib.Path(spec.origin)  # type: ignore[arg-type] # Let it raise an error on None
+        self.module = ast.parse(path.read_bytes())
+        self.name = name
 
     def _find_assignments(self) -> Iterator[tuple[ast.AST, ast.AST]]:
         for statement in self.module.body:
