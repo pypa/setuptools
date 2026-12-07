@@ -229,7 +229,7 @@ maintainer_email                maintainer-email   str
 classifiers                     classifier         file:, list-comma
 license                                            str
 license_files                   license_file       list-comma         42.0.0
-description                     summary            file:, str
+description                     summary            attr:, file:, str                  [#summary-attr]_
 long_description                long-description   file:, str
 long_description_content_type                      str                38.6.0
 keywords                                           list-comma
@@ -240,6 +240,9 @@ obsoletes                                          list-comma
 ==============================  =================  =================  =============== ==========
 
 **Notes**:
+
+.. [#summary-attr] For example, ``description = attr: mypackage.__doc__``
+   uses the first nonblank line of the module docstring.
 
 .. [#meta-1] The ``version`` file attribute has only been supported since 39.2.0.
 

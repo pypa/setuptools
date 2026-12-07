@@ -1,0 +1,1 @@
+Added support for reading the project description from a module attribute in ``pyproject.toml`` and ``setup.cfg``, including the module docstring.

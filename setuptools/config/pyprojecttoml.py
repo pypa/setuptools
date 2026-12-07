@@ -300,7 +300,10 @@ class _ConfigExpander:
                 self._referenced_files.update(always_iterable(directive["file"]))
                 return _expand.read_files(directive["file"], root_dir)
             if "attr" in directive:
-                return _expand.read_attr(directive["attr"], package_dir, root_dir)
+                value = _expand.read_attr(directive["attr"], package_dir, root_dir)
+                if specifier == "tool.setuptools.dynamic.description":
+                    return _expand.description(value)
+                return value
             raise ValueError(f"invalid `{specifier}`: {directive!r}")
         return None
 

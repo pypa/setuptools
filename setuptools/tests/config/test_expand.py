@@ -81,6 +81,21 @@ class TestReadAttr:
         (tmp_path / "mod.py").write_bytes(example)
         assert expand.read_attr('mod.__version__', root_dir=tmp_path) == 'é'
 
+    @pytest.mark.parametrize(
+        ("source", "expected"),
+        [
+            ('"""Original."""\n__doc__ = "Assigned."', "Assigned."),
+            (
+                '"""First line.\n\nFull description."""',
+                "First line.\n\nFull description.",
+            ),
+            ("value = 1", None),
+        ],
+    )
+    def test_read_docstring(self, tmp_path, source, expected):
+        write_files({"mod.py": source + '\nraise AssertionError("imported")'}, tmp_path)
+        assert expand.read_attr("mod.__doc__", root_dir=tmp_path) == expected
+
     def test_read_attr(self, tmp_path, monkeypatch):
         files = {
             "pkg/__init__.py": "",

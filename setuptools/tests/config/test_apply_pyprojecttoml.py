@@ -36,6 +36,26 @@ def makedist(path, **attrs):
     return Distribution({"src_root": path, **attrs})
 
 
+def test_description_from_attribute(tmp_path):
+    (tmp_path / "sample.py").write_text(
+        '"""\nA sample package.\n\nDetails.\n"""\nraise AssertionError("imported")',
+        encoding="utf-8",
+    )
+    cfg = tmp_path / "setup.cfg"
+    cfg.write_text("[metadata]\ndescription = attr: sample.__doc__", encoding="utf-8")
+    toml = tmp_path / "pyproject.toml"
+    toml.write_text(
+        '[project]\nname = "sample"\nversion = "1"\ndynamic = ["description"]\n'
+        '[tool.setuptools.dynamic]\ndescription = {attr = "sample.__doc__"}',
+        encoding="utf-8",
+    )
+
+    dist_cfg = setupcfg.apply_configuration(makedist(tmp_path), cfg)
+    dist_toml = pyprojecttoml.apply_configuration(makedist(tmp_path), toml)
+    assert dist_cfg.metadata.description == "A sample package."
+    assert dist_toml.metadata.description == "A sample package."
+
+
 def _mock_expand_patterns(patterns, *_, **__):
     """
     Allow comparing the given patterns for 2 dist objects.

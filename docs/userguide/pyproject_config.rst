@@ -223,7 +223,8 @@ Key                        Directive           Notes
                                                ``readme = {file = ["README.txt", "USAGE.txt"], content-type = "text/plain"}``
 
                                                If ``content-type`` is not given, ``"text/x-rst"`` is used by default.
-``description``            ``file``            One-line text (no line breaks)
+``description``            ``attr``, ``file``  One-line text. For example, ``{attr = "mypackage.__doc__"}`` uses the first
+                                               nonblank line of the module docstring.
 ``classifiers``            ``file``            Multi-line text with one classifier per line
 ``entry-points``           ``file``            INI format following :doc:`PyPUG:specifications/entry-points`
                                                (``console_scripts`` and ``gui_scripts`` can be included)
