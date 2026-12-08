@@ -102,7 +102,7 @@ def _windows_target_suffix(suffix: str, target: str | None) -> str:
     if not target or not (target == 'win32' or target.startswith('win-')):
         return suffix
     host = get_host_platform()
-    if host == target or not (host == 'win32' or host.startswith('win-')):
+    if not (host == 'win32' or host.startswith('win-')):
         return suffix
     host_tag = f'-{host.replace("-", "_")}.pyd'
     if not suffix.endswith(host_tag):
@@ -192,11 +192,9 @@ class build_ext(_build_ext):
                     "Configuration variable EXT_SUFFIX not found for this platform "
                     "and environment variable SETUPTOOLS_EXT_SUFFIX is missing"
                 )
-            so_ext = ext_suffix
-            target_suffix = _windows_target_suffix(so_ext, self.plat_name)
-            if target_suffix != so_ext and filename.endswith(so_ext):
-                filename = filename.removesuffix(so_ext) + target_suffix
-                so_ext = target_suffix
+            so_ext = _windows_target_suffix(ext_suffix, self.plat_name)
+            if so_ext != ext_suffix:
+                filename = filename.removesuffix(ext_suffix) + so_ext
 
         if fullname in self.ext_map:
             ext = self.ext_map[fullname]

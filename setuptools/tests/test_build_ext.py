@@ -166,6 +166,15 @@ class TestBuildExt:
                 False,
                 '.cp310-win_arm64.pyd',
             ),
+            ('win-amd64', 'win-arm64', '.pyd', None, False, '.pyd'),
+            (
+                'mingw_x86_64_ucrt_gnu',
+                'win-arm64',
+                '.cp312-mingw_x86_64_ucrt_gnu.pyd',
+                None,
+                False,
+                '.cp312-mingw_x86_64_ucrt_gnu.pyd',
+            ),
             (
                 'win-amd64',
                 'win-arm64',
