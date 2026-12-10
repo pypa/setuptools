@@ -568,13 +568,19 @@ class ConfigMetadataHandler(ConfigHandler["DistributionMetadata"]):
             'classifiers': self._get_parser_compound(parse_file, parse_list_static),
             'license': exclude_files_parser('license'),
             'license_files': parse_list_static,
-            'description': parse_file,
+            'description': self._parse_description,
             'long_description': parse_file,
             'long_description_content_type': _static.Str,
             'version': self._parse_version,  # Cannot be marked as dynamic
             'url': _static.Str,
             'project_urls': parse_dict_static,
         }
+
+    def _parse_description(self, value):
+        if value.startswith('attr:'):
+            description = self._parse_attr(value, self.package_dir, self.root_dir)
+            return expand.description(description, value.removeprefix('attr:').strip())
+        return self._parse_file(value, self.root_dir)
 
     def _parse_version(self, value):
         """Parses `version` option value.

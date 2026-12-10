@@ -37,6 +37,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 from .. import _static
 from .._path import StrPath, same_path as _same_path
 from ..discovery import find_package_path
+from ..errors import InvalidConfigError
 from ..warnings import SetuptoolsWarning
 
 from distutils.errors import DistutilsOptionError
@@ -54,9 +55,9 @@ class StaticModule:
     """Proxy to a module object that avoids executing arbitrary code."""
 
     def __init__(self, name: str, spec: ModuleSpec) -> None:
-        module = ast.parse(pathlib.Path(spec.origin).read_bytes())  # type: ignore[arg-type] # Let it raise an error on None
-        vars(self).update(locals())
-        del self.self
+        path = pathlib.Path(spec.origin)  # type: ignore[arg-type] # Let it raise an error on None
+        self.module = ast.parse(path.read_bytes())
+        self.name = name
 
     def _find_assignments(self) -> Iterator[tuple[ast.AST, ast.AST]]:
         for statement in self.module.body:
@@ -65,14 +66,21 @@ class StaticModule:
             elif isinstance(statement, ast.AnnAssign) and statement.value:
                 yield (statement.target, statement.value)
 
-    def __getattr__(self, attr: str) -> Any:
+    def get(self, attr: str) -> Any:
         """Attempt to load an attribute "statically", via :func:`ast.literal_eval`."""
         try:
-            return next(
-                ast.literal_eval(value)
+            values = (
+                value
                 for target, value in self._find_assignments()
                 if isinstance(target, ast.Name) and target.id == attr
             )
+            if attr == "__doc__":
+                # A module's docstring is implicit and can be reassigned later.
+                assigned = list(values)
+                if not assigned:
+                    return ast.get_docstring(self.module, clean=False)
+                return ast.literal_eval(assigned[-1])
+            return ast.literal_eval(next(values))
         except Exception as e:
             raise AttributeError(f"{self.name} has no attribute {attr}") from e
 
@@ -182,7 +190,7 @@ def read_attr(
     spec = _find_spec(module_name, path)
 
     try:
-        value = getattr(StaticModule(module_name, spec), attr_name)
+        value = StaticModule(module_name, spec).get(attr_name)
         # XXX: Is marking as static contents coming from modules too optimistic?
         return _static.attempt_conversion(value)
     except Exception:  # noqa: BLE001 # intentional broad fallback
@@ -320,6 +328,17 @@ def find_packages(
 def _nest_path(parent: StrPath, path: StrPath) -> str:
     path = parent if path in {".", ""} else os.path.join(parent, path)
     return os.path.normpath(path)
+
+
+def description(value: object, attr: str) -> str | None:
+    """Use the first nonblank line of a description attribute as the summary."""
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        msg = f"The description attribute {attr!r} must be a string, got {type(value).__name__}"
+        raise InvalidConfigError(msg)
+    line = next((s for s in value.splitlines() if s.strip()), "").strip()
+    return _static.Str(line) if _static.is_static(value) else line
 
 
 def version(value: Callable | Iterable[str | int] | str) -> str:
