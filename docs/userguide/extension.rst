@@ -157,6 +157,36 @@ Plugins may read, alter, and set properties on the distribution, but each
 plugin is encouraged to load the configuration/settings for their behavior
 independently.
 
+.. important::
+   Despite its name, this hook runs while the ``Distribution`` object is being
+   created, i.e. inside ``Distribution.__init__()``.
+   Configuration files (``setup.cfg`` and ``pyproject.toml``) are only parsed
+   later, by ``Distribution.parse_config_files()``.
+   A simplified view of the order in which things happen during a build is:
+
+   .. code-block:: text
+
+       Distribution.__init__()
+        ├── options are initialized (defaults or arguments given to setup())
+        └── Distribution.finalize_options()
+             └── setuptools.finalize_distribution_options hooks
+       Distribution.parse_config_files()
+        ├── setup.cfg is parsed
+        └── pyproject.toml is parsed
+       Distribution.parse_command_line()
+       Distribution.run_commands()
+
+   This means that the hook can only see values given directly as arguments to
+   ``setup()`` in ``setup.py``. Values declared only in ``setup.cfg`` or
+   ``pyproject.toml`` (e.g. the ``[project]`` table) are not applied yet, so,
+   for example, ``dist.get_name()`` returns ``"UNKNOWN"`` when the name is
+   declared only in ``pyproject.toml``.
+
+   Plugins that need this information should read it directly from the
+   configuration files, or defer that work to a later stage, for example to a
+   custom command (see `Customizing Commands`_), which only runs after the
+   configuration files have been parsed.
+
 
 Defining Additional Metadata
 ----------------------------
