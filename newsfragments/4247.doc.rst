@@ -1,0 +1,2 @@
+Documented that ``setuptools.finalize_distribution_options`` hooks run before
+``setup.cfg`` and ``pyproject.toml`` are parsed, and what plugins can do instead.
