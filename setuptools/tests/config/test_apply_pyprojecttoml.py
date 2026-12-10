@@ -56,6 +56,27 @@ def test_description_from_attribute(tmp_path):
     assert dist_toml.metadata.description == "A sample package."
 
 
+@pytest.mark.parametrize("value", [42, 0])
+def test_invalid_description_attribute(tmp_path, value):
+    (tmp_path / "sample.py").write_text(f"DESC = {value}", encoding="utf-8")
+    cfg = tmp_path / "setup.cfg"
+    cfg.write_text("[metadata]\ndescription = attr: sample.DESC", encoding="utf-8")
+    toml = tmp_path / "pyproject.toml"
+    toml.write_text(
+        '[project]\nname = "sample"\nversion = "1"\ndynamic = ["description"]\n'
+        '[tool.setuptools.dynamic]\ndescription = {attr = "sample.DESC"}',
+        encoding="utf-8",
+    )
+
+    for apply, config in [
+        (setupcfg.apply_configuration, cfg),
+        (pyprojecttoml.apply_configuration, toml),
+    ]:
+        msg = r"description.*sample\.DESC.*string.*int"
+        with pytest.raises(InvalidConfigError, match=msg):
+            apply(makedist(tmp_path), config)
+
+
 def _mock_expand_patterns(patterns, *_, **__):
     """
     Allow comparing the given patterns for 2 dist objects.

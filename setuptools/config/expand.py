@@ -37,6 +37,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 from .. import _static
 from .._path import StrPath, same_path as _same_path
 from ..discovery import find_package_path
+from ..errors import InvalidConfigError
 from ..warnings import SetuptoolsWarning
 
 from distutils.errors import DistutilsOptionError
@@ -329,10 +330,13 @@ def _nest_path(parent: StrPath, path: StrPath) -> str:
     return os.path.normpath(path)
 
 
-def description(value: str | None) -> str | None:
+def description(value: object, attr: str) -> str | None:
     """Use the first nonblank line of a description attribute as the summary."""
-    if not value:
-        return value
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        msg = f"The description attribute {attr!r} must be a string, got {type(value).__name__}"
+        raise InvalidConfigError(msg)
     line = next((s for s in value.splitlines() if s.strip()), "").strip()
     return _static.Str(line) if _static.is_static(value) else line
 

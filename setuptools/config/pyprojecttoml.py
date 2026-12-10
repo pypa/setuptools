@@ -302,7 +302,7 @@ class _ConfigExpander:
             if "attr" in directive:
                 value = _expand.read_attr(directive["attr"], package_dir, root_dir)
                 if specifier == "tool.setuptools.dynamic.description":
-                    return _expand.description(value)
+                    return _expand.description(value, directive["attr"])
                 return value
             raise ValueError(f"invalid `{specifier}`: {directive!r}")
         return None

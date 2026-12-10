@@ -578,9 +578,8 @@ class ConfigMetadataHandler(ConfigHandler["DistributionMetadata"]):
 
     def _parse_description(self, value):
         if value.startswith('attr:'):
-            return expand.description(
-                self._parse_attr(value, self.package_dir, self.root_dir)
-            )
+            description = self._parse_attr(value, self.package_dir, self.root_dir)
+            return expand.description(description, value.removeprefix('attr:').strip())
         return self._parse_file(value, self.root_dir)
 
     def _parse_version(self, value):
