@@ -211,8 +211,13 @@ def write_pkg_file(self, file):  # noqa: C901  # is too complex (14)  # FIXME
     self._write_list(file, 'License-File', safe_license_files)
     _write_requirements(self, file)
 
+    # Both install_requires and extras_require contribute Requires-Dist headers.
+    dynamic_extras = bool(self.extras_require) and not is_static(self.extras_require)
     for field, attr in _POSSIBLE_DYNAMIC_FIELDS.items():
-        if (val := getattr(self, attr, None)) and not is_static(val):
+        val = getattr(self, attr, None)
+        if (val and not is_static(val)) or (
+            field == "requires-dist" and dynamic_extras
+        ):
             write_field('Dynamic', field)
 
     long_description = self.get_long_description()
