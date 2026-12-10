@@ -32,7 +32,7 @@ from setuptools.command.bdist_wheel import (
 )
 from setuptools.command.build_ext import get_abi3_suffix
 from setuptools.dist import Distribution
-from setuptools.warnings import SetuptoolsDeprecationWarning
+from setuptools.warnings import SetuptoolsDeprecationWarning, SetuptoolsWarning
 
 from distutils.core import run_setup
 from distutils.sysconfig import get_config_vars as get_distutils_config_vars
@@ -290,6 +290,61 @@ def test_no_scripts(wheel_paths):
     path = next(path for path in wheel_paths if "complex_dist" in path)
     for entry in ZipFile(path).infolist():
         assert ".data/scripts/" not in entry.filename
+
+
+@pytest.mark.parametrize(
+    ("group", "name", "conflict"),
+    [
+        ("console_scripts", "tool", True),
+        ("gui_scripts", "tool", True),
+        ("console_scripts", "other", False),
+        ("example.plugins", "tool", False),
+    ],
+)
+def test_script_entry_point_conflict(dummy_dist, monkeypatch, group, name, conflict):
+    monkeypatch.chdir(dummy_dist)
+    jaraco.path.build({"bin": {"tool": "print(42)\n"}})
+    (dummy_dist / "setup.cfg").write_text(
+        f"[options]\nscripts = bin/tool\n[options.entry_points]\n{group} =\n"
+        f"    {name} = sys:exit\n",
+        encoding="utf-8",
+    )
+
+    warning = "both a script and an entry point named 'tool'"
+    expectation = (
+        pytest.warns(SetuptoolsWarning, match=warning) if conflict else nullcontext()
+    )
+    with expectation:
+        bdist_wheel_cmd().run()
+
+    with ZipFile(next((dummy_dist / "dist").glob("*.whl"))) as wheel:
+        assert wheel.read("dummy_dist-1.0.data/scripts/tool").splitlines() == [
+            b"print(42)"
+        ]
+        entry_points = wheel.read("dummy_dist-1.0.dist-info/entry_points.txt").decode()
+        assert entry_points.splitlines() == [f"[{group}]", f"{name} = sys:exit"]
+
+
+def test_script_conflict_with_prepared_metadata(dummy_dist, monkeypatch, tmp_path):
+    monkeypatch.chdir(dummy_dist)
+    (dummy_dist / "tool").write_text("print(42)\n", encoding="utf-8")
+    distinfo = tmp_path / "dummy_dist-1.0.dist-info"
+    distinfo.mkdir()
+    (distinfo / "METADATA").write_bytes(
+        b"Metadata-Version: 2.1\nName: dummy-dist\nVersion: 1.0\n"
+    )
+    entry_points = b"[console_scripts]\n; installed command\ntool = sys:exit\n"
+    (distinfo / "entry_points.txt").write_bytes(entry_points)
+
+    cmd = bdist_wheel_cmd(dist_info_dir=str(distinfo))
+    cmd.distribution.scripts = ["tool"]
+    with pytest.warns(
+        SetuptoolsWarning, match="both a script and an entry point named 'tool'"
+    ):
+        cmd.run()
+
+    with ZipFile(next((dummy_dist / "dist").glob("*.whl"))) as wheel:
+        assert wheel.read("dummy_dist-1.0.dist-info/entry_points.txt") == entry_points
 
 
 def test_unicode_record(wheel_paths):
