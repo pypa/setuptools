@@ -20,6 +20,7 @@ from setuptools import sic
 from setuptools._core_metadata import rfc822_escape, rfc822_unescape
 from setuptools.config import expand, setupcfg
 from setuptools.dist import Distribution
+from setuptools.warnings import SetuptoolsDeprecationWarning
 
 from .config.downloads import retrieve_file, urls_from_file
 
@@ -66,6 +67,58 @@ EXAMPLE_BASE_INFO = dict(
 )
 def test_rfc822_unescape(content, result):
     assert (result or content) == rfc822_unescape(rfc822_escape(content))
+
+
+@pytest.mark.filterwarnings("error::setuptools.warnings.SetuptoolsDeprecationWarning")
+class TestSummary:
+    @pytest.mark.parametrize(
+        "description",
+        [
+            "Short description\n",
+            "Short description\n\n",
+            "\n  Short description  \n",
+        ],
+    )
+    def test_surrounding_whitespace_is_stripped(self, description):
+        dist = Distribution({
+            "name": "pkg",
+            "version": "1.0",
+            "description": description,
+        })
+        assert _get_metadata(dist)["Summary"] == "Short description"
+
+    def test_newline_inside_warns(self):
+        dist = Distribution({"name": "pkg", "version": "1.0", "description": "A\nB\n"})
+        with pytest.warns(SetuptoolsDeprecationWarning, match="newlines"):
+            assert _get_metadata(dist)["Summary"] == "A"
+
+    CONFIG_READING_FILE: ClassVar[dict] = {
+        "setup.cfg": cleandoc(
+            """
+            [metadata]
+            name = pkg
+            version = 1.0
+            description = file: DESCRIPTION.txt
+            """
+        ),
+        "pyproject.toml": cleandoc(
+            """
+            [project]
+            name = "pkg"
+            version = "1.0"
+            dynamic = ["description"]
+            [tool.setuptools.dynamic]
+            description = {file = "DESCRIPTION.txt"}
+            """
+        ),
+    }
+
+    @pytest.mark.parametrize("file", CONFIG_READING_FILE.keys())
+    def test_read_from_file(self, file, tmpdir_cwd):
+        Path(file).write_text(self.CONFIG_READING_FILE[file], encoding="utf-8")
+        # Text files normally end with a newline
+        Path("DESCRIPTION.txt").write_text("Short description\n", encoding="utf-8")
+        assert _get_metadata()["Summary"] == "Short description"
 
 
 def __read_test_cases():
