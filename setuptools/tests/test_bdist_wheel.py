@@ -907,6 +907,23 @@ def test_platform_with_space(dummy_dist, monkeypatch):
     bdist_wheel_cmd(plat_name="isilon onefs").run()
 
 
+def test_root_is_pure_false_keeps_package_at_wheel_root(tmp_path_factory, monkeypatch):
+    example = mkexample(tmp_path_factory, "complex-dist")
+    dist_dir = tmp_path_factory.mktemp("non-pure-dist")
+    monkeypatch.chdir(example)
+
+    cmd = bdist_wheel_cmd(dist_dir=str(dist_dir))
+    cmd.root_is_pure = False
+    cmd.run()
+
+    wheel = cmd.distribution.dist_files[0][2]
+    with ZipFile(wheel) as archive:
+        names = archive.namelist()
+
+    assert "complexdist/__init__.py" in names
+    assert not any(".data/purelib/" in name for name in names)
+
+
 def test_data_dir_with_tag_build(monkeypatch, tmp_path):
     """
     Setuptools allow authors to set PEP 440's local version segments

@@ -483,6 +483,10 @@ class bdist_wheel(Command):
             "install_purelib" if self.root_is_pure else "install_platlib",
             basedir_observed,
         )
+        if not self.root_is_pure:
+            # A non-pure wheel keeps its package at the archive root, even when
+            # install_lib was finalized with the purelib scheme.
+            install.install_lib = basedir_observed
 
         log.info(f"installing to {self.bdist_dir}")
 
