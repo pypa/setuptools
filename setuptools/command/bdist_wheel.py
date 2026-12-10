@@ -14,8 +14,10 @@ import sys
 import sysconfig
 import warnings
 from collections.abc import Iterable, Sequence
+from configparser import Error as ConfigParserError
 from email.generator import BytesGenerator
 from glob import iglob
+from pathlib import Path
 from typing import ClassVar, Literal, cast
 from zipfile import ZIP_DEFLATED, ZIP_STORED
 
@@ -25,7 +27,7 @@ from wheel.wheelfile import WheelFile
 from .. import Command, __version__, _shutil
 from .._core_metadata import _safe_license_file
 from .._normalization import safer_name
-from ..warnings import SetuptoolsDeprecationWarning
+from ..warnings import SetuptoolsDeprecationWarning, SetuptoolsWarning
 from .egg_info import egg_info as egg_info_cls
 
 from distutils import log
@@ -515,6 +517,9 @@ class bdist_wheel(Command):
             self.egg2dist(self.egginfo_dir, distinfo_dir)
 
         self.write_wheelfile(distinfo_dir)
+        self._warn_script_conflicts(
+            Path(cast(str, archive_root), self.data_dir, "scripts"), distinfo_dir
+        )
 
         # Make the archive
         if not os.path.exists(self.dist_dir):
@@ -534,6 +539,28 @@ class bdist_wheel(Command):
         if not self.keep_temp:
             log.info(f"removing {self.bdist_dir}")
             _shutil.rmtree(self.bdist_dir)
+
+    @staticmethod
+    def _warn_script_conflicts(scripts_dir: Path, distinfo_dir: str) -> None:
+        scripts = {path.name for path in scripts_dir.glob("*") if path.is_file()}
+        if not scripts:
+            return
+
+        from ..config.expand import entry_points
+
+        path = Path(distinfo_dir, "entry_points.txt")
+        try:
+            groups = entry_points(path.read_text(encoding="utf-8"), str(path))
+        except (FileNotFoundError, UnicodeDecodeError, ConfigParserError):
+            # A diagnostic should not prevent copying previously prepared metadata.
+            return
+        commands = {*groups.get("console_scripts", ()), *groups.get("gui_scripts", ())}
+        for name in sorted(scripts & commands):
+            SetuptoolsWarning.emit(
+                f"The wheel contains both a script and an entry point named {name!r}.",
+                "An installer may skip the script or refuse to install the wheel. "
+                "Give the commands different names or ship only one of them.",
+            )
 
     def write_wheelfile(
         self, wheelfile_base: str, generator: str = f"setuptools ({__version__})"

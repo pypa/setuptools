@@ -1,0 +1,1 @@
+Added a warning when a wheel includes an installed script and a console or GUI entry point with the same name. Some installers skip the script or refuse to install the wheel.
