@@ -426,6 +426,8 @@ class TestPEP643:
             platforms = abcd
             [options]
             install_requires = requests
+            [options.extras_require]
+            docs = sphinx
             """
         ),
         "pyproject.toml": cleandoc(
@@ -441,6 +443,8 @@ class TestPEP643:
             keywords = ["one", "two"]
             dependencies = ["requests"]
             license = "AGPL-3.0-or-later"
+            [project.optional-dependencies]
+            docs = ["sphinx"]
             [tool.setuptools]
             provides = ["abcd"]
             obsoletes = ["abcd"]
@@ -454,6 +458,21 @@ class TestPEP643:
         metadata = _get_metadata()
         assert metadata.get_all("Dynamic") is None
         assert metadata.get_all("dynamic") is None
+
+    @pytest.mark.parametrize("extra_requirements", [[], ["sphinx"]])
+    def test_dynamic_extras_with_static_dependencies(
+        self, tmpdir_cwd, extra_requirements
+    ):
+        Path("setup.cfg").write_text(
+            "[options]\ninstall_requires = requests\n", encoding="utf-8"
+        )
+        dist = _makedist(extras_require={"docs": extra_requirements})
+
+        metadata = _get_metadata(dist)
+        assert sorted(metadata.get_all("Dynamic", [])) == [
+            "provides-extra",
+            "requires-dist",
+        ]
 
     @pytest.mark.parametrize("file", STATIC_CONFIG.keys())
     @pytest.mark.parametrize(
