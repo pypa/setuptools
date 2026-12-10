@@ -483,6 +483,13 @@ class bdist_wheel(Command):
             "install_purelib" if self.root_is_pure else "install_platlib",
             basedir_observed,
         )
+        if install.install_lib is None:
+            # Match install's library scheme to the wheel's Root-Is-Purelib value.
+            install.install_lib = (
+                install.install_purelib
+                if self.root_is_pure
+                else install.install_platlib
+            )
 
         log.info(f"installing to {self.bdist_dir}")
 

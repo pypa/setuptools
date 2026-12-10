@@ -962,6 +962,44 @@ def test_data_dir_with_tag_build(monkeypatch, tmp_path):
         assert not_expected not in entries
 
 
+def test_non_pure_root_installs_packages_to_platlib(monkeypatch, tmp_path):
+    class NonPureBdistWheel(bdist_wheel):
+        def finalize_options(self):
+            super().finalize_options()
+            self.root_is_pure = False
+
+    files = {
+        "pkgName": {"__init__.py": "", "_pkgName.so": ""},
+    }
+    jaraco.path.build(files, prefix=str(tmp_path))
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "setup.py").write_text("", encoding="utf-8")
+
+    dist = Distribution({
+        "script_name": "setup.py",
+        "name": "pkgName",
+        "version": "0.0.8",
+        "packages": ["pkgName"],
+        "package_data": {"pkgName": ["*.so"]},
+        "cmdclass": {"bdist_wheel": NonPureBdistWheel},
+    })
+    cmd = dist.get_command_obj("bdist_wheel")
+    cmd.ensure_finalized()
+    cmd.run()
+
+    with ZipFile(next((tmp_path / "dist").glob("*.whl"))) as wheel:
+        entries = set(wheel.namelist())
+        assert b"Root-Is-Purelib: false" in wheel.read("pkgname-0.0.8.dist-info/WHEEL")
+
+    assert "pkgName/__init__.py" in entries or any(
+        path.endswith(".data/platlib/pkgName/__init__.py") for path in entries
+    )
+    assert "pkgName/_pkgName.so" in entries or any(
+        path.endswith(".data/platlib/pkgName/_pkgName.so") for path in entries
+    )
+    assert not any(".data/purelib/pkgName/" in path for path in entries)
+
+
 @pytest.mark.parametrize(
     ("reported", "expected"),
     [("linux-x86_64", "linux_i686"), ("linux-aarch64", "linux_armv7l")],

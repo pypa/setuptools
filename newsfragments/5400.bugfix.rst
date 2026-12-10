@@ -1,0 +1,1 @@
+Used ``root_is_pure`` to choose the library install scheme for wheels, so non-pure wheels no longer store package files under ``purelib`` when the distribution does not declare compiled extensions.
