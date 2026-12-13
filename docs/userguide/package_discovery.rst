@@ -507,23 +507,30 @@ available to your interpreter.
 
 Legacy Namespace Packages
 =========================
-The fact you can create namespace packages so effortlessly above is credited
-to :pep:`420`. It used to be more
-cumbersome to accomplish the same result. Historically, there were two methods
-to create namespace packages. One is the ``pkg_resources`` style supported by
-``setuptools`` and the other one being ``pkgutils`` style offered by
-``pkgutils`` module in Python. Both are now considered *deprecated* despite the
-fact they still linger in many existing packages. These two differ in many
-subtle yet significant aspects and you can find out more on `Python packaging
-user guide <https://packaging.python.org/guides/packaging-namespace-packages/>`_.
+For new projects, use :ref:`native namespace packages <Namespace Packages>`
+(:pep:`420`). The examples below help you recognize the two older approaches
+in existing projects.
 
+.. warning::
+   Setuptools 82.0.0 removed ``pkg_resources``. Replacing
+   ``import pkg_resources`` with ``__import__("pkg_resources")`` still imports
+   the same module.
 
-``pkg_resource`` style namespace package
-----------------------------------------
-This is the method ``setuptools`` directly supports. Starting with the same
-layout, there are two pieces you need to add to it. First, an ``__init__.py``
-file directly under your namespace package directory that contains the
-following:
+   When migrating the example below to a native namespace, remove
+   ``src/timmins/__init__.py`` from each distribution that supplies it and
+   remove the ``namespace_packages`` setting. Keep the ``__init__.py`` files
+   in regular subpackages such as ``timmins.foo``. If you configure discovery
+   explicitly, make sure it includes namespace packages. Coordinate the
+   migration across distributions that share the namespace. See the
+   `Python Packaging User Guide <https://packaging.python.org/guides/packaging-namespace-packages/>`_
+   for compatibility details.
+
+.. _pkg-resource-style-namespace-package:
+
+``pkg_resources`` style namespace package
+-----------------------------------------
+In projects using this approach, the namespace directory contains an
+``__init__.py`` file with the following declaration:
 
 .. code-block:: python
 
@@ -547,7 +554,7 @@ And the ``namespace_packages`` keyword in your ``setup.cfg`` or ``setup.py``:
             namespace_packages=['timmins']
         )
 
-And your directory should look like this
+The corresponding project layout is
 
 .. code-block:: bash
 
@@ -559,12 +566,11 @@ And your directory should look like this
            └── foo
                └── __init__.py
 
-Repeat the same for other packages and you can achieve the same result as
-the previous section.
+Each distribution sharing the namespace uses the same declaration.
 
 ``pkgutil`` style namespace package
 -----------------------------------
-This method is almost identical to the ``pkg_resource`` except that the
+This method differs from the ``pkg_resources`` approach in that the
 ``namespace_packages`` declaration is omitted and the ``__init__.py``
 file contains the following:
 
@@ -572,7 +578,7 @@ file contains the following:
 
     __path__ = __import__('pkgutil').extend_path(__path__, __name__)
 
-The project layout remains the same and ``pyproject.toml/setup.cfg`` remains the same.
+The project layout remains the same.
 
 
 ----
