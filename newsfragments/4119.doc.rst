@@ -1,0 +1,1 @@
+Documented common ``setuptools.errors`` exceptions for custom commands and extension builds.
