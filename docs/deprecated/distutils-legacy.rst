@@ -34,7 +34,7 @@ As Distutils is deprecated, any usage of functions or objects from distutils is 
 
 ``distutils.version.*`` → :doc:`packaging.version.* <packaging:version>`
 
-``distutils.errors.*`` → ``setuptools.errors.*`` [#errors]_
+``distutils.errors.*`` → :mod:`setuptools.errors` [#errors]_
 
 
 Migration advice is also provided by :pep:`PEP 632 <632#migration-advice>`.

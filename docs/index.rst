@@ -22,6 +22,7 @@ with :pypi:`pip` and uploaded to `PyPI <https://pypi.org>`_.
    User guide <userguide/index>
    build_meta
    references/keywords
+   references/errors
    setuptools
 
 .. toctree::

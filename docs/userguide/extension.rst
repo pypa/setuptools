@@ -71,9 +71,9 @@ commands, you should be very careful to maintain API compatibility.
 Custom commands should try to replicate the same overall behavior as the
 original classes, and when possible, even inherit from them.
 
-You should also consider handling exceptions such as ``CompileError``,
-``LinkError``, ``LibError``, among others. These exceptions are available in
-the ``setuptools.errors`` module.
+If your command builds an extension, see :mod:`setuptools.errors` for
+exceptions such as :exc:`~setuptools.errors.CompileError`,
+:exc:`~setuptools.errors.LinkError` and :exc:`~setuptools.errors.LibError`.
 
 .. autoclass:: setuptools.Command
    :members:
@@ -118,16 +118,18 @@ object will have the initial value of the attribute set to ``None``, and the
 validation function will only be called if the ``setup()`` call sets it to
 a non-``None`` value.  Here's an example validation function::
 
+    from setuptools.errors import SetupError
+
     def assert_bool(dist, attr, value):
         """Verify that value is True, False, 0, or 1"""
         if bool(value) != value:
             raise SetupError(
-                f"{attr!r} must be a boolean value (got {value!r}"
+                f"{attr!r} must be a boolean value (got {value!r})"
             )
 
 Your function should accept three arguments: the ``Distribution`` object,
 the attribute name, and the attribute value.  It should raise a
-``SetupError`` (from the ``setuptools.errors`` module) if the argument
+:exc:`~setuptools.errors.SetupError` if the argument
 is invalid.  Remember, your function will only be called with non-``None`` values,
 and the default value of arguments defined this way is always ``None``.  So, your
 commands should always be prepared for the possibility that the attribute will
