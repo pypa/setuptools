@@ -439,6 +439,7 @@ class Compiler(base.Compiler):
         extra_preargs=None,
         extra_postargs=None,
         depends=None,
+        target_lang=None,
     ):
         if not self.initialized:
             self.initialize()
@@ -449,6 +450,9 @@ class Compiler(base.Compiler):
 
         compile_opts = extra_preargs or []
         compile_opts.append('/c')
+        force_cpp = (target_lang or '').lower() == 'c++' or any(
+            arg.lower() == '/tp' for arg in extra_postargs
+        )
         if debug:
             compile_opts.extend(self.compile_options_debug)
         else:
@@ -468,7 +472,11 @@ class Compiler(base.Compiler):
                 src = os.path.abspath(src)
 
             if ext in self._c_extensions:
-                input_opt = f"/Tc{src}"
+                if force_cpp:
+                    input_opt = f"/Tp{src}"
+                    add_cpp_opts = True
+                else:
+                    input_opt = f"/Tc{src}"
             elif ext in self._cpp_extensions:
                 input_opt = f"/Tp{src}"
                 add_cpp_opts = True

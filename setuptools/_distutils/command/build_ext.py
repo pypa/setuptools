@@ -590,6 +590,7 @@ class build_ext(Command):
             debug=self.debug,
             extra_postargs=extra_args,
             depends=ext.depends,
+            target_lang=ext.language,
         )
 
         # XXX outdated variable, kept here in case third-part code

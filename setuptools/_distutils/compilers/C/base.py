@@ -599,6 +599,7 @@ class Compiler:
         extra_preargs: list[str] | None = None,
         extra_postargs: list[str] | None = None,
         depends: list[str] | tuple[str, ...] | None = None,
+        target_lang: str | None = None,
     ) -> list[str]:
         """Compile one or more source files.
 
@@ -645,6 +646,10 @@ class Compiler:
         depends, then the source file will be recompiled.  This
         supports dependency tracking, but only at a coarse
         granularity.
+
+        'target_lang', if given, is the language the extension is written in
+        (for example 'c++'). Implementations may use it to decide how to treat
+        sources with ambiguous extensions. It defaults to None.
 
         Raises CompileError on failure.
         """
