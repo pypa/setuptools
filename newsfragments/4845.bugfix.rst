@@ -1,0 +1,1 @@
+Compile C sources of extensions declared with ``language="c++"`` (or with ``/TP`` in ``extra_compile_args``) as C++ when using MSVC.
