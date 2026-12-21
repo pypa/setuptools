@@ -81,7 +81,9 @@ def _is_debug(*, warn: bool = False) -> bool:
     fallback = hasattr(sys, "gettotalrefcount")
     suffix = sysconfig.get_config_var("EXT_SUFFIX")
     if isinstance(suffix, str) and suffix.endswith(".pyd"):
+        # Windows can omit Py_DEBUG, but the extension suffix identifies debug builds.
         fallback = suffix.startswith("_d")
+        warn = False
     return get_flag("Py_DEBUG", fallback, warn=warn)
 
 
