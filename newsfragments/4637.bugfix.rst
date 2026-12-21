@@ -1,0 +1,1 @@
+Avoid a spurious warning about missing ``Py_DEBUG`` when the Windows extension suffix identifies the build type.

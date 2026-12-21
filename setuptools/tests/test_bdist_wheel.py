@@ -701,8 +701,15 @@ def test_get_abi_tag_windows_without_soabi(monkeypatch, debug):
     monkeypatch.setattr(sysconfig, 'get_config_var', config.get)
     monkeypatch.setattr(tags, 'interpreter_name', lambda: 'cp')
     monkeypatch.setattr(sys, 'gettotalrefcount', lambda: 1, raising=False)
+    assert get_abi_tag() == ('cp312d' if debug else 'cp312')
+
+
+def test_get_abi_tag_missing_debug_info(monkeypatch):
+    monkeypatch.setattr(sysconfig, 'get_config_var', {'VERSION': '312'}.get)
+    monkeypatch.setattr(tags, 'interpreter_name', lambda: 'cp')
+    monkeypatch.delattr(sys, 'gettotalrefcount', raising=False)
     with pytest.warns(RuntimeWarning, match="Config variable 'Py_DEBUG' is unset"):
-        assert get_abi_tag() == ('cp312d' if debug else 'cp312')
+        assert get_abi_tag() == 'cp312'
 
 
 @pytest.mark.parametrize('debug', [False, True])
