@@ -196,3 +196,49 @@ def test_consistent_error_from_modified_py(distutils_version, imported_module, v
     ]
     output = venv.run(cmd, env=win_sr(env), **_TEXT_KWARGS).strip()
     assert output == "success"
+
+
+ENSURE_CONSISTENT_COMPILER_ERROR = r"""
+{imports}
+
+for compiler_name in (None, 'unix', 'msvc'):
+    compiler = new_compiler(compiler=compiler_name)
+    for attr in ('compile', '_compile'):
+        method = getattr(type(compiler), attr, None)
+        if method is not None:
+            raised_error = method.__globals__['CompileError']
+            assert public_error is raised_error, (
+                f"{{public_error}} is not {{raised_error}} for {{compiler_name}}.{{attr}}"
+            )
+
+assert public_error is private_error
+print("success")
+"""
+
+
+@pytest.mark.usefixtures("tmpdir_cwd")
+@pytest.mark.parametrize(
+    'imports',
+    [
+        (
+            "from setuptools.errors import CompileError as public_error\n"
+            "from setuptools._distutils.ccompiler import (\n"
+            "    CompileError as private_error,\n"
+            "    new_compiler,\n"
+            ")"
+        ),
+        (
+            "from setuptools._distutils.ccompiler import (\n"
+            "    CompileError as private_error,\n"
+            "    new_compiler,\n"
+            ")\n"
+            "from setuptools.errors import CompileError as public_error"
+        ),
+    ],
+    ids=['public-first', 'private-first'],
+)
+def test_consistent_compiler_error_from_private_ccompiler(imports, venv):
+    env = dict(SETUPTOOLS_USE_DISTUTILS='local')
+    cmd = ['python', '-c', ENSURE_CONSISTENT_COMPILER_ERROR.format(imports=imports)]
+    output = venv.run(cmd, env=win_sr(env), **_TEXT_KWARGS).strip()
+    assert output == "success"
