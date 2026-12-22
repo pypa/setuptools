@@ -1,0 +1,1 @@
+Aliased ``setuptools._distutils.*`` submodule imports to the canonical ``distutils.*`` modules when local distutils is active so compiler errors raised from ``setuptools._distutils.ccompiler`` match ``setuptools.errors.CompileError``.

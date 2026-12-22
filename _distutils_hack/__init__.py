@@ -71,6 +71,10 @@ def ensure_local_distutils():
     with shim():
         importlib.import_module('distutils')
 
+    # Keep the finder registered so private setuptools._distutils.* imports
+    # resolve to the canonical distutils.* modules even without a .pth hook.
+    add_shim()
+
     # check that submodules load as expected
     core = importlib.import_module('distutils.core')
     assert '_distutils' in core.__file__, core.__file__
@@ -98,7 +102,12 @@ class _TrivialRe:
 
 
 class DistutilsMetaFinder:
+    _private_prefix = 'setuptools._distutils.'
+
     def find_spec(self, fullname, path, target=None):
+        if fullname.startswith(self._private_prefix):
+            return self.spec_for_private_distutils(fullname)
+
         # optimization: only consider top level modules and those
         # found in the CPython test suite.
         if path is not None and not fullname.startswith('test.'):
@@ -107,6 +116,44 @@ class DistutilsMetaFinder:
         method_name = 'spec_for_{fullname}'.format(**locals())
         method = getattr(self, method_name, lambda: None)
         return method()
+
+    def spec_for_private_distutils(self, fullname):
+        """Alias setuptools._distutils.* imports to canonical distutils.* modules."""
+        local = sys.modules.get('setuptools._distutils')
+        if local is None or sys.modules.get('distutils') is not local:
+            return None
+
+        import importlib
+        import importlib.abc
+        import importlib.util
+
+        target_name = 'distutils.' + fullname[len(self._private_prefix) :]
+        try:
+            target_spec = importlib.util.find_spec(target_name)
+        except ModuleNotFoundError:
+            return None
+        if target_spec is None:
+            return None
+
+        class AliasLoader(importlib.abc.Loader):
+            def create_module(self, spec):
+                mod = importlib.import_module(target_name)
+                self._orig_spec = mod.__spec__
+                return mod
+
+            def exec_module(self, module):
+                module.__spec__ = self._orig_spec
+
+        locations = target_spec.submodule_search_locations
+        spec = importlib.util.spec_from_loader(
+            fullname,
+            AliasLoader(),
+            origin=target_spec.origin,
+            is_package=locations is not None,
+        )
+        if spec is not None and locations is not None:
+            spec.submodule_search_locations = list(locations)
+        return spec
 
     def spec_for_distutils(self):
         if self.is_cpython():
