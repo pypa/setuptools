@@ -1,0 +1,1 @@
+Documented that ``distutils.command.install_data`` has no direct replacement in setuptools.

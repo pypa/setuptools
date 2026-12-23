@@ -28,6 +28,8 @@ As Distutils is deprecated, any usage of functions or objects from distutils is 
 
 ``distutils.command.{build_clib,build_ext,build_py,sdist}`` → ``setuptools.command.*``
 
+``distutils.command.install_data`` → no direct replacement; declare data files with ``data_files`` or ``package_data`` and let the installer place them from the built wheel.
+
 ``distutils.dep_util`` → ``setuptools.modified``
 
 ``distutils.log`` → :mod:`logging` (standard library)
