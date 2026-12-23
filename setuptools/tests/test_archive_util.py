@@ -1,4 +1,5 @@
 import io
+import posixpath
 import tarfile
 import zipfile
 
@@ -145,3 +146,42 @@ def test_resolve_dest_rejects_symlinked_escape(tmp_path):
         archive_util._resolve_dest(str(target), 'sub/file.txt')
 
     assert archive_util._resolve_dest(str(target), 'ok/file.txt')
+
+
+@pytest.mark.parametrize(
+    'links',
+    [
+        pytest.param({'a': 'a'}, id='self'),
+        pytest.param({'a': 'b', 'b': 'a'}, id='pair'),
+        pytest.param({'sub/a': '../b', 'b': 'sub/a'}, id='nested'),
+    ],
+)
+@pytest.mark.parametrize('link_type', [tarfile.SYMTYPE, tarfile.LNKTYPE])
+def test_unpack_tarfile_skips_link_cycles(tmp_path, links, link_type):
+    """
+    Links that resolve to each other inside the archive are skipped, like
+    dangling links, instead of looping forever (#5427).
+    """
+    archive = tmp_path / 'cycle.tar.gz'
+    with tarfile.open(archive, mode='w:gz') as tgz:
+        data = b'regular'
+        info = tarfile.TarInfo('regular.txt')
+        info.size = len(data)
+        tgz.addfile(info, io.BytesIO(data))
+        for name, linkname in links.items():
+            info = tarfile.TarInfo(name)
+            info.type = link_type
+            if link_type == tarfile.LNKTYPE:
+                # hard links name their target relative to the archive root
+                linkname = posixpath.normpath(
+                    posixpath.join(posixpath.dirname(name), linkname)
+                )
+            info.linkname = linkname
+            tgz.addfile(info)
+    target = tmp_path / 'dest'
+
+    archive_util.unpack_archive(str(archive), str(target))
+
+    assert (target / 'regular.txt').read_bytes() == b'regular'
+    for name in links:
+        assert not (target / name).exists()

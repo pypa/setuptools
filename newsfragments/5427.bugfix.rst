@@ -1,0 +1,1 @@
+Skip tar members whose links form a cycle inside the archive, instead of looping forever in ``unpack_tarfile`` and ``unpack_archive``.
