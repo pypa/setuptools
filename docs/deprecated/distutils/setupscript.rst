@@ -620,11 +620,12 @@ Notes:
     to build its project page.
 
 (5)
-    The ``license`` field is a text indicating the license covering the
-    package where the license is not a selection from the "License" Trove
-    classifiers. See the ``Classifier`` field. Notice that
-    there's a ``licence`` distribution option which is deprecated but still
-    acts as an alias for ``license``.
+    The ``license`` field is a free-form text description of the package's
+    license. When the license has a corresponding ``License ::`` classifier,
+    prefer the classifier and omit this field. Otherwise, use the
+    ``License :: Other/Proprietary License`` classifier and describe the
+    license here. See :doc:`/references/keywords` for the current project
+    metadata reference.
 
 (6)
     This field must be a list.
