@@ -1,0 +1,1 @@
+Documented how to configure release tags for ``setup.cfg``-only projects.

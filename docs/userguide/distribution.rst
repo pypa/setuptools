@@ -136,6 +136,19 @@ the command line ahead of the ``sdist`` or ``bdist`` commands that you want
 to generate a daily build or snapshot for.  See the section below on the
 :ref:`egg_info <egg_info>` command for more details.
 
+For a ``setup.cfg``-only project, configure the same tags in the
+``[egg_info]`` section:
+
+.. code-block:: ini
+
+   [egg_info]
+   tag_build = .dev
+   tag_date = 0
+
+The ``egg_info`` command is used by both ``sdist`` and ``bdist_wheel``, so
+the tag is included in the distribution filename without extra command-line
+options.
+
 (Also, before you release your project, be sure to see the section on
 :ref:`Specifying Your Project's Version` for more information about how pre- and
 post-release tags affect how version numbers are interpreted.  This is
