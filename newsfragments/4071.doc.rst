@@ -1,0 +1,1 @@
+Documented a migration path for ``distutils.filelist.FileList``.
