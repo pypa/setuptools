@@ -30,6 +30,8 @@ As Distutils is deprecated, any usage of functions or objects from distutils is 
 
 ``distutils.dep_util`` → ``setuptools.modified``
 
+``distutils.filelist.FileList`` → no direct replacement; use :mod:`glob` or ``pathlib.Path.rglob`` and filter excluded patterns explicitly.
+
 ``distutils.log`` → :mod:`logging` (standard library)
 
 ``distutils.version.*`` → :doc:`packaging.version.* <packaging:version>`
