@@ -90,6 +90,11 @@ extensions).
 ``download_url``
     A string specifying the URL to download the package.
 
+    .. note::
+        PyPI and pip no longer use this field to discover release files
+        (see :pep:`470`). Use ``project_urls`` for links to downloads,
+        documentation, and other resources.
+
 .. _keyword/packages:
 
 ``packages``
