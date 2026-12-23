@@ -1,0 +1,1 @@
+Documented that the deprecated ``license_file`` alias was removed in 69.0.0 and that ``license_files`` should be used instead. -- by :user:`SaltGardenia`

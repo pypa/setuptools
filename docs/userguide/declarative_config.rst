@@ -228,7 +228,7 @@ maintainer                                         str
 maintainer_email                maintainer-email   str
 classifiers                     classifier         file:, list-comma
 license                                            str
-license_files                   license_file       list-comma         42.0.0
+license_files                                      list-comma         42.0.0          [#meta-2]_
 description                     summary            file:, str
 long_description                long-description   file:, str
 long_description_content_type                      str                38.6.0
@@ -246,6 +246,10 @@ obsoletes                                          list-comma
    A version loaded using the ``file:`` directive must comply with PEP 440.
    It is easy to accidentally put something other than a valid version
    string in such a file, so validation is stricter in this case.
+
+.. [#meta-2] The ``license_file`` alias was deprecated in 56.0.0 and its
+   parsing in ``setup.cfg`` was removed in 69.0.0.
+   Use ``license_files`` instead.
 
 
 Options

@@ -19,7 +19,6 @@ files are included in a source distribution by default:
 - All files specified by the ``package-data`` and ``data-files``
   configuration parameters in ``pyproject.toml`` and/or equivalent
   in ``setup.cfg``/``setup.py``;
-- The file specified by the ``license_file`` option in ``setup.cfg``;
 - All files specified by the ``license-files`` configuration parameter
   in ``pyproject.toml`` and/or equivalent in ``setup.cfg``/``setup.py``;
   note that if you don't explicitly set this parameter, ``setuptools``
