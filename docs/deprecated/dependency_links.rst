@@ -5,6 +5,12 @@ Specifying dependencies that aren't in PyPI via ``dependency_links``
     Dependency links support has been dropped by pip starting with version
     19.0 (released 2019-01-22).
 
+.. seealso::
+    Dependencies hosted outside of a package index are specified with
+    :pep:`508` direct references instead, for example
+    ``Package @ https://example.net/package.whl``.
+    See :ref:`direct-url-dependencies` in the dependency management guide.
+
 If your project depends on packages that don't exist on PyPI, you *may* still be
 able to depend on them if they are available for download as:
 

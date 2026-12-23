@@ -1,0 +1,1 @@
+Linked the deprecated ``dependency_links`` documentation to the PEP 508 direct reference replacement. -- by :user:`SaltGardenia`
