@@ -127,6 +127,15 @@ compiler and linker options from various sources:
 Specifically, if the environment variables ``CC``, ``CPP``, ``CXX``, and ``LDSHARED``
 are set, they will be used instead of the ``sysconfig`` variables of the same names.
 
+.. note::
+   These environment variables are used by the Unix compiler implementation.
+   On Windows, the MSVC compiler is configured through the Visual Studio
+   environment and does not read ``CC``, ``CPP``, ``CXX``, ``LDSHARED``,
+   ``CFLAGS``, ``CPPFLAGS``, or ``LDFLAGS``. Use the corresponding
+   ``Extension`` attributes instead, such as ``extra_compile_args``,
+   ``extra_link_args``, ``define_macros``, ``include_dirs``, and
+   ``library_dirs``.
+
 The compiler options appear in the command line in the following order:
 
 .. Reference: "compiler_so" and distutils.ccompiler.gen_preprocess_options, CCompiler.compile, UnixCCompiler._compile

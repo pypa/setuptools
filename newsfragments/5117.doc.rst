@@ -1,0 +1,3 @@
+Documented that the MSVC compiler does not read the compiler and linker
+environment variables, and that the corresponding ``Extension`` attributes
+should be used instead.
