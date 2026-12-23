@@ -1,0 +1,1 @@
+Documented that ``recursive-include`` and ``recursive-exclude`` require a file pattern in addition to the directory pattern. -- by :user:`SaltGardenia`
