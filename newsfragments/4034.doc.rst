@@ -1,0 +1,1 @@
+Documented that ``distutils.command.clean`` has no direct replacement in setuptools.

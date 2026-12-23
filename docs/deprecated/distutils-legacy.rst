@@ -28,6 +28,8 @@ As Distutils is deprecated, any usage of functions or objects from distutils is 
 
 ``distutils.command.{build_clib,build_ext,build_py,sdist}`` → ``setuptools.command.*``
 
+``distutils.command.clean`` → no direct replacement; build frontends write to a temporary directory, and ``build/``, ``dist/`` and ``*.egg-info`` can be removed manually when needed.
+
 ``distutils.dep_util`` → ``setuptools.modified``
 
 ``distutils.log`` → :mod:`logging` (standard library)
