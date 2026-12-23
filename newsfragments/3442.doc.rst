@@ -1,0 +1,3 @@
+Clarified that commands registered through the ``distutils.commands`` entry
+point have no supported command-line interface and should be invoked through a
+build frontend or from Python.
