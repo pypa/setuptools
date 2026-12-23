@@ -1,0 +1,2 @@
+Document that PyPI and pip no longer use ``download_url`` to discover release
+files (:pep:`470`) and point to ``project_urls`` for links.
