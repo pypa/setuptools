@@ -36,6 +36,18 @@ As Distutils is deprecated, any usage of functions or objects from distutils is 
 
 ``distutils.errors.*`` → ``setuptools.errors.*`` [#errors]_
 
+``distutils.filelist.FileList`` → no direct replacement; combine
+:mod:`pathlib` and :mod:`glob` to build and filter the file list
+(or use a pattern-matching library such as ``pathspec`` for complex rules)
+
+``distutils.command.clean`` → no equivalent; the ``build``, ``dist`` and
+``*.egg-info`` directories can be removed directly, and frontends such as
+:doc:`build <build:index>` do not create them in the source tree
+
+``distutils.command.install_data`` → no equivalent after :pep:`517`;
+setuptools only builds the wheel and ``pip`` installs it. Use
+:doc:`package data </userguide/datafiles>` and ``data_files`` instead
+
 
 Migration advice is also provided by :pep:`PEP 632 <632#migration-advice>`.
 

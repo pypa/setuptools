@@ -1,0 +1,1 @@
+Documented the migration paths for ``distutils.filelist.FileList``, ``distutils.command.clean`` and ``distutils.command.install_data``, including the cases without a direct replacement. -- by :user:`SaltGardenia`
