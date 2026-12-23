@@ -1,0 +1,2 @@
+Removed changelog link rewriting rules for retired Bitbucket and
+bugs.python.org URLs, so historical notes no longer produce dead links.
