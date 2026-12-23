@@ -113,6 +113,13 @@ brackets (which may contain character ranges, e.g., ``[a-z]`` or
 ``[a-fA-F0-9]``).  Setuptools also has support for ``**`` matching
 zero or more characters including forward slash, backslash, and colon.
 
+.. note::
+   ``recursive-include`` and ``recursive-exclude`` require at least one file
+   pattern after the directory pattern. For example, to add every HTML file
+   under :file:`docs`, including files in nested directories, use
+   ``recursive-include docs *.html``. Writing only
+   ``recursive-include docs`` is a syntax error.
+
 Directory patterns are relative to the root of the project directory; e.g.,
 ``graft example*`` will include a directory named :file:`examples` in the
 project root but will not include :file:`docs/examples/`.
