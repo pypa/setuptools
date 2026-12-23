@@ -306,3 +306,10 @@ Final Remarks
 * Directly calling ``python setup.py ...`` is considered a **deprecated** practice.
   You should not add new commands to ``setuptools`` expecting them to be run
   via this interface.
+
+  Commands registered through the ``distutils.commands`` entry point are meant
+  to take part in the build process, for example as extra build steps run by a
+  build frontend, or to be invoked from Python. There is no supported
+  command-line interface for running custom commands. If your users need a
+  standalone CLI, provide one in your package and call the command class (or
+  the relevant :pep:`517` build hooks) from it.
