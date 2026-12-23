@@ -1,0 +1,1 @@
+Clarified how the ``license`` metadata field relates to ``License ::`` classifiers.
