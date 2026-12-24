@@ -65,7 +65,7 @@ def edit_config(filename, settings) -> None:
                     opts.set(section, option, value)
 
     log.info("Writing %s", filename)
-    with open(filename, 'w', encoding="utf-8") as f:
+    with open(filename, 'w', encoding="utf-8", newline="\n") as f:
         opts.write(f)
 
 

@@ -1,0 +1,1 @@
+Enforced LF line endings when writing ``PKG-INFO``, the ``setup.cfg`` generated for sdists, and egg zip-safety flag files.

@@ -135,7 +135,9 @@ def write_pkg_info(self, base_dir):
     try:
         # Use a temporary file while writing to avoid race conditions
         # (e.g. `importlib.metadata` reading `.egg-info/PKG-INFO`):
-        with NamedTemporaryFile("w", encoding="utf-8", dir=base_dir, delete=False) as f:
+        with NamedTemporaryFile(
+            "w", encoding="utf-8", newline="\n", dir=base_dir, delete=False
+        ) as f:
             temp = f.name
             self.write_pkg_file(f)
         permissions = stat.S_IMODE(os.lstat(temp).st_mode)

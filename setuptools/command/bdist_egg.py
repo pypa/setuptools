@@ -372,7 +372,7 @@ def write_safety_flag(egg_dir, safe) -> None:
             if safe is None or bool(safe) != flag:
                 os.unlink(fn)
         elif safe is not None and bool(safe) == flag:
-            with open(fn, 'wt', encoding="utf-8") as f:
+            with open(fn, 'wt', encoding="utf-8", newline="\n") as f:
                 f.write('\n')
 
 
