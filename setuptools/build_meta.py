@@ -456,6 +456,10 @@ class _BuildMetaBackend(_ConfigSettingsTranslator):
     def _get_dist_info_dir(self, metadata_directory: StrPath | None) -> str | None:
         if not metadata_directory:
             return None
+        if Path(metadata_directory).name.endswith(".dist-info"):
+            # PEP 517/660 frontends such as pip pass the prepared
+            # ``.dist-info`` directory itself (#5430)
+            return str(metadata_directory)
         dist_info_candidates = list(Path(metadata_directory).glob("*.dist-info"))
         assert len(dist_info_candidates) <= 1
         return str(dist_info_candidates[0]) if dist_info_candidates else None

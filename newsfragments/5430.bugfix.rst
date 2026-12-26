@@ -1,0 +1,1 @@
+Preserve the metadata prepared by ``prepare_metadata_for_build_editable`` when ``build_editable`` receives the ``.dist-info`` directory itself as ``metadata_directory``, as pip passes it, instead of regenerating it -- following PEP 660.

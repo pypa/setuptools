@@ -750,6 +750,30 @@ class TestBuildMetaBackend:
         build_backend.build_editable("temp", config_settings, "_meta")
         self._assert_link_tree(next(Path("build").glob("__editable__.*")))
 
+    @pytest.mark.parametrize("pass_dist_info_dir", [True, False])
+    def test_editable_preserves_prepared_metadata(self, tmpdir_cwd, pass_dist_info_dir):
+        """
+        PEP 660 says ``build_editable`` must keep the metadata given by
+        ``metadata_directory``, which pip passes as the ``.dist-info``
+        directory itself (#5430).
+        """
+        path.build({**self._simple_pyproject_example, '_meta': {}})
+        build_backend = self.get_build_backend()
+        dist_info = build_backend.prepare_metadata_for_build_editable("_meta")
+        metadata_file = Path("_meta", dist_info, "METADATA")
+        headers = metadata_file.read_text(encoding="utf-8").splitlines(True)
+        headers.insert(1, "Requires-External: Graphviz\n")
+        metadata_file.write_text("".join(headers), encoding="utf-8")
+
+        metadata_directory = os.path.join("_meta", dist_info)
+        if not pass_dist_info_dir:
+            metadata_directory = "_meta"
+        wheel_name = build_backend.build_editable("temp", None, metadata_directory)
+
+        with ZipFile(os.path.join("temp", wheel_name)) as zipfile:
+            metadata = zipfile.read(f"{dist_info}/METADATA").decode("utf-8")
+        assert "Requires-External: Graphviz" in metadata.splitlines()
+
     @pytest.mark.parametrize(
         ("setup_literal", "requirements"),
         [
