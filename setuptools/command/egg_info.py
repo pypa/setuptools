@@ -14,6 +14,7 @@ from typing import ClassVar
 
 import packaging
 import packaging.requirements
+import packaging.utils
 import packaging.version
 
 from setuptools import Command, unicode_utils
@@ -265,6 +266,18 @@ class egg_info(InfoCommon, Command):
             raise distutils.errors.DistutilsOptionError(
                 f"Invalid distribution name or version syntax: {self.egg_name}-{self.egg_version}"
             ) from e
+
+        # The requirement above uses a sanitized name, which can hide invalid metadata.
+        name = self.distribution.get_name()
+        try:
+            packaging.utils.canonicalize_name(name, validate=True)
+        except packaging.utils.InvalidName:
+            SetuptoolsDeprecationWarning.emit(
+                "Invalid distribution name: {name!r}.",
+                "Please use a valid project name. Invalid names may be rejected in future releases.",
+                see_url="https://packaging.python.org/en/latest/specifications/name-normalization/",
+                name=name,
+            )
 
         if self.egg_base is None:
             dirs = self.distribution.package_dir

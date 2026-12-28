@@ -16,6 +16,7 @@ from jaraco import path
 from setuptools import errors
 from setuptools.command.egg_info import egg_info, manifest_maker, write_entries
 from setuptools.dist import Distribution
+from setuptools.warnings import SetuptoolsDeprecationWarning
 
 from . import contexts, environment
 from .textwrap import DALS
@@ -44,6 +45,29 @@ def env():
             }
         })
         yield env
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("Acme Data", "Acme-Data"),
+        ("Acme{Data}Tools", "Acme-Data-Tools"),
+        ("Acme_", "Acme_"),
+    ],
+)
+def test_invalid_distribution_name(name, expected):
+    cmd = egg_info(Distribution(dict(name=name, version="1")))
+    with pytest.warns(SetuptoolsDeprecationWarning, match=re.escape(name)):
+        cmd.ensure_finalized()
+    assert cmd.distribution.get_name() == name
+    assert cmd.egg_name == expected
+
+
+@pytest.mark.parametrize("name", ["A", "Acme.Data_v2-Tools"])
+def test_valid_distribution_name(name):
+    cmd = egg_info(Distribution(dict(name=name, version="1")))
+    cmd.ensure_finalized()
+    assert cmd.egg_name == name
 
 
 class TestEggInfo:
