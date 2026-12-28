@@ -59,7 +59,7 @@ class StaticModule:
         del self.self
 
     def _find_assignments(self) -> Iterator[tuple[ast.AST, ast.AST]]:
-        for statement in self.module.body:
+        for statement in reversed(self.module.body):
             if isinstance(statement, ast.Assign):
                 yield from ((target, statement.value) for target in statement.targets)
             elif isinstance(statement, ast.AnnAssign) and statement.value:

@@ -1,0 +1,2 @@
+Fixed ``attr:`` lookup to use the last top-level assignment when a module
+assigns the same attribute more than once.
