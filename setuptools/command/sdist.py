@@ -4,6 +4,7 @@ import contextlib
 import os
 import re
 from collections.abc import Iterator
+from glob import glob
 from itertools import chain
 from typing import ClassVar
 
@@ -115,6 +116,8 @@ class sdist(orig.sdist):
 
     def _add_defaults_optional(self):
         super()._add_defaults_optional()
+        for pattern in ('test/*_test.py', 'tests/*_test.py'):
+            self.filelist.extend(filter(os.path.isfile, glob(pattern)))
         if os.path.isfile('pyproject.toml'):
             self.filelist.append('pyproject.toml')
 

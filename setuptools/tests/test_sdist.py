@@ -389,6 +389,29 @@ class TestSdistTest:
         manifest = cmd.filelist.files
         assert 'setup.py' not in manifest
 
+    @pytest.mark.parametrize("test_dir", ["test", "tests"])
+    def test_default_test_file_patterns(self, source_dir, test_dir):
+        test_path = source_dir / test_dir
+        test_path.mkdir()
+        included = {"test_api.py", "api_test.py", "test_api_test.py"}
+        for filename in included | {"helper.py", "api_test.txt"}:
+            touch(test_path / filename)
+        (test_path / "directory_test.py").mkdir()
+
+        dist = Distribution(SETUP_ATTRS)
+        dist.script_name = "setup.py"
+        cmd = sdist(dist)
+        cmd.ensure_finalized()
+        with quiet():
+            cmd.run()
+
+        test_files = [
+            path.name
+            for filename in cmd.filelist.files
+            if (path := Path(filename)).parent == Path(test_dir)
+        ]
+        assert sorted(test_files) == sorted(included)
+
     def test_defaults_case_sensitivity(self, source_dir):
         """
         Make sure default files (README.*, etc.) are added in a case-sensitive

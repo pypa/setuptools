@@ -1,0 +1,1 @@
+Included files ending in ``_test.py`` immediately under ``test/`` and ``tests/`` in source distributions by default.
