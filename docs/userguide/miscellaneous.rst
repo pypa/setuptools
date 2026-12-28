@@ -13,7 +13,7 @@ files are included in a source distribution by default:
 - C source files mentioned in the ``ext_modules`` or ``libraries``
   ``setup()`` arguments;
 - Files that match the following glob patterns: ``tests/test*.py``,
-  ``test/test*.py``;
+  ``test/test*.py``, ``tests/*_test.py``, ``test/*_test.py``;
 - Scripts specified by the ``scripts-files`` configuration parameter
   in ``pyproject.toml`` or ``scripts`` in ``setup.py``/``setup.cfg``;
 - All files specified by the ``package-data`` and ``data-files``
