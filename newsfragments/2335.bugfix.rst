@@ -1,0 +1,1 @@
+Fixed invalid ``requires.txt`` markers when both an ``extras_require`` key and its dependency specify environment conditions.
