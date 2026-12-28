@@ -1,0 +1,1 @@
+Warn when building a distribution with an invalid project name that previously passed validation in ``egg_info``.
