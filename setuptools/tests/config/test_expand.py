@@ -128,9 +128,23 @@ class TestReadAttr:
         assert is_static(version)
 
     @pytest.mark.parametrize(
+        "assignment",
+        ["VERSION = '0.4.0'", "VERSION: str = '0.4.0'"],
+    )
+    def test_read_last_attr_assignment(self, tmp_path, assignment):
+        write_files(
+            {"mod.py": f"VERSION = '0.1.0'\n{assignment}\nraise SystemExit(1)\n"},
+            tmp_path,
+        )
+        version = expand.read_attr('mod.VERSION', root_dir=tmp_path)
+        assert version == '0.4.0'
+        assert is_static(version)
+
+    @pytest.mark.parametrize(
         "example",
         [
             "VERSION = (lambda: '0.1.1')()\n",
+            "VERSION = '0.1.0'\nVERSION = (lambda: '0.1.1')()\n",
             "def fn(): return '0.1.1'\nVERSION = fn()\n",
             "VERSION: str = (lambda: '0.1.1')()\n",
         ],
