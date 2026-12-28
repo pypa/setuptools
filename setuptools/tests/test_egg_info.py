@@ -480,6 +480,19 @@ class TestEggInfo:
         assert install_requires.lstrip() == expected_requires
         assert glob.glob(os.path.join(env.paths['lib'], 'barbazquux*')) == []
 
+    @pytest.mark.parametrize('extra', ['fast', ''])
+    def test_combined_extra_markers(self, tmpdir_cwd, env, extra):
+        condition = 'os_name == "nt" or sys_platform == "linux"'
+        marker = 'python_version >= "3.10" or implementation_name == "pypy"'
+        section = f'{extra}:{condition}'
+        extras = {section: ['plain', f'dep; {marker}']}
+        self._setup_script_with_requires(f'extras_require={extras!r}')
+        self._run_egg_info_command(tmpdir_cwd, env)
+
+        requires = Path('foo.egg-info/requires.txt').read_text(encoding='utf-8')
+        assert f'[{section}]\nplain\n' in requires
+        assert f'[{extra}:({condition}) and ({marker})]\ndep\n' in requires
+
     def test_install_requires_unordered_disallowed(self, tmpdir_cwd, env):
         """
         Packages that pass unordered install_requires sequences

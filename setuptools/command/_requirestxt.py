@@ -49,7 +49,7 @@ def _convert_extras_requirements(
         # Do not strip empty sections.
         output[section]
         for r in _reqs.parse(v):
-            output[section + _suffix_for(r)].setdefault(r)
+            output[_section_for(section, r)].setdefault(r)
 
     return output
 
@@ -86,9 +86,14 @@ def _move_install_requirements_markers(
     return simple_install_requires, expanded_extras
 
 
-def _suffix_for(req):
-    """Return the 'extras_require' suffix for a given requirement."""
-    return ':' + str(req.marker) if req.marker else ''
+def _section_for(section: str, req: Requirement) -> str:
+    """Combine markers from the extra and the requirement in one section."""
+    if not req.marker:
+        return section
+    extra, _, condition = section.partition(':')
+    if not condition:
+        return f'{extra}:{req.marker}'
+    return f'{extra}:({condition}) and ({req.marker})'
 
 
 def _clean_req(req):
