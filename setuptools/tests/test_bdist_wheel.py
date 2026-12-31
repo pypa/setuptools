@@ -35,6 +35,7 @@ from setuptools.dist import Distribution
 from setuptools.warnings import SetuptoolsDeprecationWarning
 
 from distutils.core import run_setup
+from distutils.errors import DistutilsFileError
 from distutils.sysconfig import get_config_vars as get_distutils_config_vars
 
 DEFAULT_FILES = {
@@ -424,6 +425,19 @@ def test_build_number(dummy_dist, monkeypatch, tmp_path):
         filenames = set(wf.namelist())
         assert "dummy_dist-1.0.dist-info/RECORD" in filenames
         assert "dummy_dist-1.0.dist-info/METADATA" in filenames
+
+
+def test_locked_wheel_file_gives_friendly_error(dummy_dist, monkeypatch, tmp_path):
+    monkeypatch.chdir(dummy_dist)
+
+    def locked_wheel_file(*args, **kwargs):
+        raise PermissionError(13, "Permission denied", args[0])
+
+    monkeypatch.setattr("setuptools.command.bdist_wheel.WheelFile", locked_wheel_file)
+    cmd = bdist_wheel_cmd(bdist_dir=str(tmp_path / "build"), dist_dir=str(tmp_path / "dist"))
+    with pytest.raises(DistutilsFileError, match="Cannot write wheel file .*close it and try again") as excinfo:
+        cmd.run()
+    assert isinstance(excinfo.value.__cause__, PermissionError)
 
 
 def test_universal_deprecated(dummy_dist, monkeypatch, tmp_path):

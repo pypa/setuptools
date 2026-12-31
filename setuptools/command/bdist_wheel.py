@@ -29,6 +29,7 @@ from ..warnings import SetuptoolsDeprecationWarning
 from .egg_info import egg_info as egg_info_cls
 
 from distutils import log
+from distutils.errors import DistutilsFileError
 
 
 def safe_version(version: str) -> str:
@@ -521,8 +522,15 @@ class bdist_wheel(Command):
             os.makedirs(self.dist_dir)
 
         wheel_path = os.path.join(self.dist_dir, archive_basename + ".whl")
-        with WheelFile(wheel_path, "w", self._zip_compression()) as wf:
-            wf.write_files(archive_root)
+        try:
+            with WheelFile(wheel_path, "w", self._zip_compression()) as wf:
+                wf.write_files(archive_root)
+        except PermissionError as exc:
+            msg = (
+                f"Cannot write wheel file {wheel_path!r}: {exc}. "
+                "If the file is open in another program, close it and try again."
+            )
+            raise DistutilsFileError(msg) from exc
 
         # Add to 'Distribution.dist_files' so that the "upload" command works
         getattr(self.distribution, "dist_files", []).append((
