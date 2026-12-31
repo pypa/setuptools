@@ -1,0 +1,1 @@
+Give a clear error when writing a wheel fails because the output file is locked by another program.
