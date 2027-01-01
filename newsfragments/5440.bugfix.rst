@@ -1,0 +1,1 @@
+Fixed negated character classes such as ``[!_]`` in ``MANIFEST.in`` patterns matching directory separators. For example, ``global-exclude data[!_]*.txt`` no longer removes ``data/file.txt``.
