@@ -111,6 +111,11 @@ translate_specs: list[tuple[str, list[str], list[str]]] = [
         ['hellooworld', 'helloworld', 'hellooneworld'],
     ),
     (
+        'data[!_]*.txt',
+        ['data-file.txt'],
+        ['data_file.txt', 'data/file.txt'],
+    ),
+    (
         '[]one].txt',
         ['o.txt', '].txt', 'e.txt'],
         ['one].txt'],

@@ -126,7 +126,7 @@ def translate_pattern(glob):  # noqa: C901  # is too complex (14)  # FIXME
 
                     # Class negation
                     if inner[0] == '!':
-                        char_class = '^'
+                        char_class = f'^{sep}'
                         inner = inner[1:]
 
                     char_class += re.escape(inner)
