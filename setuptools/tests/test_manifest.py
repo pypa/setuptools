@@ -615,6 +615,16 @@ class TestFileListTest(TempDirTestCase):
         assert file_list.files == [ml('d/b.py'), ml('d/d/e.py')]
         self.assertWarnings(caplog)
 
+    @pytest.mark.parametrize('pattern', ['**', '**/*.txt'])
+    def test_recursive_include_leading_double_star(self, pattern):
+        ml = make_local_path
+        file_list = FileList()
+        self.make_files([ml('pkg/a/b/c/data.txt'), ml('pkg/top.txt')])
+
+        file_list.process_template_line(f'recursive-include pkg {pattern}')
+        file_list.sort()
+        assert file_list.files == [ml('pkg/a/b/c/data.txt'), ml('pkg/top.txt')]
+
     def test_recursive_exclude(self, caplog):
         caplog.set_level(logging.DEBUG)
         ml = make_local_path

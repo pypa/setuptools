@@ -458,7 +458,11 @@ class FileList(_FileList):
         """
         Include all files anywhere in 'dir/' that match the pattern.
         """
-        full_pattern = os.path.join(dir, '**', pattern)
+        # A leading ``**`` already recurses. Adding another one would make
+        # glob return each file once for every way to split its path.
+        first = pattern.replace(os.sep, '/').split('/', 1)[0]
+        parts = (dir, pattern) if first == '**' else (dir, '**', pattern)
+        full_pattern = os.path.join(*parts)
         found = [f for f in glob(full_pattern, recursive=True) if not os.path.isdir(f)]
         self.extend(found)
         return bool(found)

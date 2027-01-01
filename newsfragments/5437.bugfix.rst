@@ -1,0 +1,1 @@
+Made ``recursive-include`` with a pattern that starts with ``**`` match each file only once, instead of once for every way to split its path.
