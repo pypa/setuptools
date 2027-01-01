@@ -1,0 +1,1 @@
+Sped up processing of ``recursive-include`` in ``MANIFEST.in`` when the file pattern is ``**`` or starts with ``**/``.

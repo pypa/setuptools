@@ -615,6 +615,23 @@ class TestFileListTest(TempDirTestCase):
         assert file_list.files == [ml('d/b.py'), ml('d/d/e.py')]
         self.assertWarnings(caplog)
 
+    @pytest.mark.parametrize(
+        ('pattern', 'expected'),
+        [
+            ('**', ['d/a.py', 'd/sub/.b.py', 'd/sub/deep/c.txt']),
+            ('**/*.py', ['d/a.py', 'd/sub/.b.py']),
+            ('**.py', ['d/a.py', 'd/sub/.b.py']),
+        ],
+    )
+    def test_recursive_include_globstar(self, pattern, expected):
+        """Do not add another ** before a leading recursive component."""
+        self.make_files(['d/a.py', 'd/sub/.b.py', 'd/sub/deep/c.txt', 'other.py'])
+        file_list = FileList()
+
+        file_list.process_template_line(f'recursive-include d {pattern}')
+
+        assert sorted(file_list.files) == sorted(map(make_local_path, expected))
+
     def test_recursive_exclude(self, caplog):
         caplog.set_level(logging.DEBUG)
         ml = make_local_path

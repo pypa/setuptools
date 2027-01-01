@@ -458,7 +458,12 @@ class FileList(_FileList):
         """
         Include all files anywhere in 'dir/' that match the pattern.
         """
-        full_pattern = os.path.join(dir, '**', pattern)
+        # A leading ** already covers every subdirectory. Adding another
+        # makes glob walk each subtree once for every ancestor.
+        if os.fspath(pattern).partition(os.sep)[0] == '**':
+            full_pattern = os.path.join(dir, pattern)
+        else:
+            full_pattern = os.path.join(dir, '**', pattern)
         found = [f for f in glob(full_pattern, recursive=True) if not os.path.isdir(f)]
         self.extend(found)
         return bool(found)
