@@ -549,3 +549,41 @@ def _get_metadata(dist: Distribution | None = None):
 def _valid_metadata(text: str) -> bool:
     metadata = Metadata.from_email(text, validate=True)  # can raise exceptions
     return metadata is not None
+
+
+def test_write_provides_extra_colliding_names_warn_once():
+    """Colliding unnormalized extra names warn and write Provides-Extra once."""
+    import warnings
+
+    from setuptools._core_metadata import _write_provides_extra
+    from setuptools.warnings import SetuptoolsDeprecationWarning
+
+    processed = {}
+    buf = io.StringIO()
+    _write_provides_extra(buf, processed, "dev-test", "dev_test")
+    assert buf.getvalue() == "Provides-Extra: dev-test\n"
+
+    with pytest.warns(SetuptoolsDeprecationWarning, match="Ambiguity"):
+        _write_provides_extra(buf, processed, "dev-test", "dev-test")
+    assert buf.getvalue().count("Provides-Extra: dev-test") == 1
+
+
+def test_write_provides_extra_repeated_extra_no_warning():
+    """Repeated identical extra entries write Provides-Extra once, no warning."""
+    import warnings
+
+    from setuptools._core_metadata import _write_provides_extra
+    from setuptools.warnings import SetuptoolsDeprecationWarning
+
+    processed = {}
+    buf = io.StringIO()
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        _write_provides_extra(buf, processed, "mysql", "mysql")
+        _write_provides_extra(buf, processed, "mysql", "mysql")
+        deprecation_warnings = [
+            w for w in caught if issubclass(w.category, SetuptoolsDeprecationWarning)
+        ]
+        assert not deprecation_warnings
+    assert buf.getvalue() == "Provides-Extra: mysql\n"
+    assert buf.getvalue().count("Provides-Extra: mysql") == 1
