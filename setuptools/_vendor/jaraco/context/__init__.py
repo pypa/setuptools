@@ -15,7 +15,7 @@ import urllib.request
 from collections.abc import Iterator
 
 if sys.version_info < (3, 12):
-    from backports import tarfile
+    from setuptools._vendor.backports import tarfile
 else:
     import tarfile
 
