@@ -30,6 +30,21 @@ def compiler_wrapper(request):
 
 
 class TestUnixCCompiler:
+    def test_cxx_shared_link_preserves_linker_options(self):
+        self.cc.compiler_cxx = ['c++']
+        self.cc.linker_exe_cxx = ['c++', '-shared']
+        self.cc.linker_so_cxx = ['c++', '-shared']
+
+        with (
+            mock.patch.object(self.cc, 'call') as mock_call,
+            mock.patch.object(self.cc, '_need_link', return_value=True),
+            mock.patch.object(self.cc, 'mkpath'),
+        ):
+            self.cc.link(None, ['module.o'], 'module.so', target_lang='c++')
+
+        command = mock_call.call_args.args[0]
+        assert '-shared' in command
+
     @pytest.mark.skipif('platform.system == "Windows"')
     def test_runtime_libdir_option(self):  # noqa: C901
         # Issue #5900; GitHub Issue #37
